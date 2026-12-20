@@ -1,0 +1,12 @@
+{
+  "repository": "https://github.com/FinJun/PEAR",
+  "commit": "bb00e7b85bc450385d823a38478296244b91a551",
+  "archive_url": "https://codeload.github.com/FinJun/PEAR/tar.gz/bb00e7b85bc450385d823a38478296244b91a551",
+  "archive_sha256": "8cfa325681f6edf1be23d4f943c73ff05f4f2ba3e1852d64c41e1873cd4d2322",
+  "source_files": 90,
+  "source_bytes": 743673,
+  "license": "MIT; see upstream/LICENSE",
+  "paper": "https://arxiv.org/html/2605.01361v2",
+  "portfolio_data_status": "blocked: the authors' sp100_returns.csv is not released in the pinned repository",
+  "portfolio_data_substituted": true
+}
