@@ -1,0 +1,169 @@
+"""Train one TSP configuration and write its test and validation regret.
+
+usage: python train.py --config CONFIG.json --seed 0 --data DIR --out RUN_DIR [--workers 16]
+CONFIG.json holds the config of a tsp_rows.json entry. A stopped run continues from RUN_DIR/checkpoint.pt."""
+import argparse
+import csv
+import json
+import os
+import random
+
+import numpy as np
+import torch
+import torch.nn.functional as F
+
+from gurobi_tsp import exact_tours
+from rules import Blackbox, LearnedQ, Project, Projection, SPOPlus, explicit_rule, to_edges, to_matrix
+
+TRAINING = dict(epochs=100, batch=50, lr=5e-5, betas=(0.5, 0.999), eps=1e-3, milestones=(80, 90), blackbox_lambda=20.0,
+                repellent=20.0, repellent_epochs=(15, 30), decode_seconds=60.0)
+
+
+class ConvNet(torch.nn.Module):
+    """A 20x40 flag to a point of R^3: two 4x4 convolutions of stride 2 and two linear layers."""
+
+    def __init__(self):
+        super().__init__()
+        self.conv1 = torch.nn.Conv2d(3, 20, 4, stride=2)
+        self.conv2 = torch.nn.Conv2d(20, 50, 4, stride=2)
+        self.fc1 = torch.nn.Linear(50 * 4 * 4, 500)
+        self.fc2 = torch.nn.Linear(500, 3)
+        self.q = None
+
+    def forward(self, flags):
+        x = F.max_pool2d(F.relu(self.conv1(flags)), 2)
+        x = F.adaptive_avg_pool2d(F.relu(self.conv2(x)), 4)
+        return self.fc2(F.relu(self.fc1(x.flatten(1))))
+
+
+def load_split(folder, split, flags):
+    """The flags, distance matrices and optimal tours of one split of the Globe TSP data."""
+    read = lambda name: np.load(os.path.join(folder, f"{split}_{name}.npy"))
+    return read("indices"), read("distance_matrices").astype(np.float32), read("tsp_tours").astype(np.float32), flags
+
+
+def load_flags(folder):
+    """The country flags, normalized per channel."""
+    flags = np.array([row[2] for row in np.load(os.path.join(folder, "countries.npy"), allow_pickle=True)])
+    flags = flags.transpose(0, 3, 1, 2).astype(np.float32)
+    axes = dict(axis=(0, 2, 3), keepdims=True)
+    return (flags - flags.mean(**axes)) / (flags.std(**axes) + 1e-5)
+
+
+def predicted_distances(model, flags):
+    """Great-circle distances between the predicted locations, and the locations."""
+    b, k = flags.shape[:2]
+    points = model(flags.reshape(b * k, *flags.shape[2:]))
+    points = (points / points.square().sum(1, keepdim=True).sqrt()).reshape(b, k, 3)
+    half_chord = torch.cdist(points, points) / 2.0
+    return 2.0 * torch.asin(half_chord.clamp(-1.0 + 1e-7, 1.0 - 1e-7)), points
+
+
+def hamming(found, true):
+    return (found * (1.0 - true) + (1.0 - found) * true).mean(0).sum()
+
+
+def build_loss(config, k, settings, workers):
+    """loss(model, predicted distances, true distances, true tours) of one configuration."""
+    if "vjp" not in config:
+        rule = explicit_rule(k, config, workers)
+        return lambda model, predicted, true, tours: hamming(
+            to_matrix(rule(to_edges(predicted), None if model.q is None else model.q()), k), tours)
+    projection = Projection(k, config["omega"]) if "omega" in config else None
+
+    def loss(model, predicted, true, tours):
+        decision = {}
+        costs = predicted if projection is None else Project.apply(predicted, projection, decision)
+        if config["vjp"] == "spo":
+            decision["tours"] = torch.as_tensor(exact_tours(predicted.detach().numpy()), dtype=predicted.dtype)
+            return SPOPlus.apply(costs, true, tours).mean()
+        decision["tours"] = found = Blackbox.apply(costs, settings["blackbox_lambda"])
+        decision["tours"] = found.detach()
+        return hamming(found, tours)
+
+    return loss
+
+
+def evaluate(model, data, batch, seconds):
+    """Mean of (length of the decoded tour / length of the optimal tour - 1) over a split."""
+    indices, distances, tours, flags = data
+    model.eval()
+    regret = []
+    with torch.no_grad():
+        for at in range(0, len(indices), batch):
+            part = slice(at, at + batch)
+            predicted, _ = predicted_distances(model, torch.from_numpy(flags[indices[part]]))
+            found = exact_tours(predicted.numpy(), seconds)
+            length = lambda tour: (tour * distances[part]).sum((1, 2), dtype=np.float64)
+            regret.append(length(found) / length(tours[part]) - 1.0)
+    return float(np.concatenate(regret).mean())
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--config", required=True)
+    parser.add_argument("--seed", type=int, required=True)
+    parser.add_argument("--data", required=True, help="folder 40_countries_from_100 of the Globe TSP data")
+    parser.add_argument("--out", required=True)
+    parser.add_argument("--workers", type=int, default=1, help="threads that solve the samples of a batch")
+    args = parser.parse_args()
+    config = json.load(open(args.config))
+    settings = {**TRAINING, **config.get("training", {})}
+    os.makedirs(args.out, exist_ok=True)
+
+    random.seed(args.seed)
+    np.random.seed(args.seed)
+    torch.manual_seed(args.seed)
+    flags = load_flags(args.data)
+    indices, distances, tours, _ = load_split(args.data, "train", flags)
+    k = indices.shape[1]
+    model = ConvNet()
+    if config.get("native") == "optnet" or "Q" in config.get("vsj", {}).values():
+        model.q = LearnedQ(k * (k - 1) // 2)
+    optimizer = torch.optim.Adam(model.parameters(), lr=settings["lr"], betas=tuple(settings["betas"]), eps=settings["eps"])
+    schedule = torch.optim.lr_scheduler.MultiStepLR(optimizer, milestones=list(settings["milestones"]), gamma=0.1)
+    loss_of = build_loss(config, k, settings, args.workers)
+    order, first = np.arange(len(indices)), 1
+    apart = ~torch.eye(k, dtype=torch.bool)
+
+    saved = os.path.join(args.out, "checkpoint.pt")
+    if os.path.exists(saved):
+        state = torch.load(saved, weights_only=False)
+        model.load_state_dict(state["model"])
+        optimizer.load_state_dict(state["optimizer"])
+        schedule.load_state_dict(state["schedule"])
+        np.random.set_state(state["numpy"])
+        order, first = state["order"], state["epoch"] + 1
+
+    for epoch in range(first, settings["epochs"] + 1):
+        model.train()
+        np.random.shuffle(order)
+        total = 0.0
+        for at in range(0, len(order), settings["batch"]):
+            part = order[at:at + settings["batch"]]
+            predicted, points = predicted_distances(model, torch.from_numpy(flags[indices[part]]))
+            loss = loss_of(model, predicted, torch.from_numpy(distances[part]), torch.from_numpy(tours[part]))
+            if settings["repellent_epochs"][0] <= epoch <= settings["repellent_epochs"][1]:
+                loss = loss + settings["repellent"] * torch.exp(-torch.cdist(points, points)[:, apart]).mean()
+            optimizer.zero_grad()
+            loss.backward()
+            optimizer.step()
+            total += loss.item() * len(part)
+        schedule.step()
+        print(f"epoch {epoch} loss {total / len(order):.4f}", flush=True)
+        torch.save(dict(model=model.state_dict(), optimizer=optimizer.state_dict(), schedule=schedule.state_dict(),
+                        numpy=np.random.get_state(), order=order, epoch=epoch), saved + ".part")
+        os.replace(saved + ".part", saved)
+
+    torch.save(model.state_dict(), os.path.join(args.out, "model.pt"))
+    with open(os.path.join(args.out, "metrics.csv"), "w", newline="") as stream:
+        writer = csv.writer(stream)
+        writer.writerow(("split", "regret"))
+        for split in ("val", "test"):
+            regret = evaluate(model, load_split(args.data, split, flags), settings["batch"], settings["decode_seconds"])
+            writer.writerow((split, repr(regret)))
+            print(f"{split} regret {regret:.4f}", flush=True)
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,22 @@
+[
+ {"table": "11", "row": "B1", "name": "Identity, native", "config": {"native": "identity"}, "test_regret": "0.2566+-0.1155", "seeds": 5},
+ {"table": "11", "row": "B2", "name": "SparseMAP, native", "config": {"native": "sparsemap"}, "test_regret": "0.1676+-0.0041", "seeds": 5},
+ {"table": "11", "row": "B3", "name": "OptNet, native", "config": {"native": "optnet"}, "test_regret": "0.2619+-0.0738", "seeds": 3},
+ {"table": "11", "row": "B4", "name": "Entropy-KKT, native", "config": {"native": "entropy"}, "test_regret": "0.1914+-0.0188", "seeds": 5},
+ {"table": "11", "row": "B5", "name": "Log-barrier KKT, native", "config": {"native": "logbarrier"}, "test_regret": "0.2014+-0.0112", "seeds": 5},
+ {"table": "11", "row": "R1", "name": "Identity, matched VSJ", "config": {"vsj": {"forward": "I", "metric": "I", "omega": 0}}, "test_regret": "0.2514+-0.1070", "seeds": 5},
+ {"table": "11", "row": "R2", "name": "SparseMAP, matched VSJ", "config": {"vsj": {"forward": "P", "metric": "P", "omega": "I"}}, "test_regret": "0.1672+-0.0024", "seeds": 5},
+ {"table": "11", "row": "R3", "name": "OptNet, matched VSJ", "config": {"vsj": {"forward": "Q", "metric": "Q", "omega": "I"}}, "test_regret": "0.2674+-0.0028", "seeds": 3},
+ {"table": "11", "row": "R4", "name": "Entropy-KKT, matched VSJ", "config": {"vsj": {"forward": "H_Ent", "metric": "H_Ent", "omega": "I"}}, "test_regret": "0.1771+-0.0087", "seeds": 5},
+ {"table": "11", "row": "R5", "name": "Log-barrier KKT, matched VSJ", "config": {"vsj": {"forward": "H_Log", "metric": "H_Log", "omega": "I"}}, "test_regret": "0.2043+-0.0116", "seeds": 5},
+ {"table": "3", "row": "I2", "name": "SparseMAP prior, selected VSJ", "config": {"vsj": {"forward": "I", "metric": "I", "omega": 0.1, "prior": "I"}}, "test_regret": "0.0970+-0.0081", "seeds": 5},
+ {"table": "3", "row": "U2", "name": "OptNet prior, bare", "config": {"vsj": {"forward": "Q", "metric": "Q", "omega": 0, "prior": "Q"}}, "test_regret": "0.1795+-0.0131", "seeds": 5},
+ {"table": "3", "row": "Q5", "name": "OptNet prior, selected VSJ", "config": {"vsj": {"forward": "Q", "metric": "Q", "omega": 0.01, "prior": "Q"}}, "test_regret": "0.0975+-0.0070", "seeds": 5},
+ {"table": "3", "row": "U3", "name": "Entropy-KKT prior, bare and selected VSJ", "config": {"vsj": {"forward": "H_Ent", "metric": "H_Ent", "omega": 0, "prior": "H_Ent"}}, "test_regret": "0.1727+-0.0502", "seeds": 5},
+ {"table": "3", "row": "U4", "name": "Log-barrier KKT prior, bare", "config": {"vsj": {"forward": "H_Log", "metric": "H_Log", "omega": 0, "prior": "H_Log"}}, "test_regret": "0.3076+-0.1614", "seeds": 5},
+ {"table": "3", "row": "L5", "name": "Log-barrier KKT prior, selected VSJ", "config": {"vsj": {"forward": "Q", "metric": "Q", "omega": "I", "prior": "H_Log"}}, "test_regret": "0.1553+-0.0603", "seeds": 5},
+ {"table": "4", "row": "1", "name": "SPO+, native", "config": {"vjp": "spo"}, "test_regret": "0.0133+-0.0148", "seeds": 20},
+ {"table": "4", "row": "4", "name": "SPO+, selected VSJ", "config": {"vjp": "spo", "omega": 0.01}, "test_regret": "0.0065+-0.0129", "seeds": 20},
+ {"table": "4", "row": "22", "name": "Blackbox, native", "config": {"vjp": "blackbox"}, "test_regret": "0.4549+-0.9334", "seeds": 20},
+ {"table": "4", "row": "27", "name": "Blackbox, selected VSJ", "config": {"vjp": "blackbox", "omega": 1.0}, "test_regret": "0.0030+-0.0135", "seeds": 20}
+]
