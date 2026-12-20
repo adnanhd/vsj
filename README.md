@@ -1,0 +1,114 @@
+# Variational Surrogate Jacobians
+
+This repository is the official implementation of
+[Variational Surrogate Jacobians: A Framework for Constrained Gradient Propagation](https://openreview.net/forum?id=7VGMLbOJSr)
+(ICLR 2027).
+
+VSJ builds the backward pass of an optimization layer from three choices: a prior Jacobian, a metric, and the weights of
+the constraints. Established backward rules are particular choices; others can be selected on validation data.
+
+| Folder | Experiment | Paper | Hardware |
+|---|---|---|---|
+| [`operators/`](operators/README.md) | Exact Jacobians of five native backward rules against VSJ | Tables 12 and 13 | CPU, 20 seconds |
+| [`tsp/`](tsp/README.md) | Travelling salesman problem, 40 cities | Tables 3, 4 and 11 | CPU, Gurobi license |
+| [`knapsack/`](knapsack/README.md) | Fractional knapsack of the PredOpt benchmark, 48 items | Tables 2, 3 and 4 | CPU |
+| [`pear/`](pear/README.md) | Binary knapsack and time-series portfolio in PEAR's pipeline; constraint weights and dXPP | Table 5, Fig. 4(a, b), App. H.2 | CUDA GPU, Gurobi license |
+
+## Requirements
+
+Each folder pins its own versions; set up one environment per folder.
+
+```bash
+cd operators && python3.12 -m venv .venv && . .venv/bin/activate && pip install -r requirements.txt
+cd tsp       && python3.12 -m venv .venv && . .venv/bin/activate && pip install -r requirements.txt
+cd knapsack  && python3.10 -m venv .venv && . .venv/bin/activate && pip install -r requirements.txt
+cd pear      && python3.10 -m venv .venv && . .venv/bin/activate && pip install -r benchmarks/pear/requirements.txt
+```
+
+`tsp/` and `pear/` need a Gurobi license (free for academic use), and the runs of `pear/` on the GPU a CUDA build of
+torch. The TSP data is a separate download, see [`tsp/README.md`](tsp/README.md); the other data is in the repository
+or generated on first use.
+
+## Training
+
+```bash
+cd tsp
+python run_rows.py --data $DATA --rows B2 I2 -j 2 --workers 8   # native SparseMAP and the selected VSJ of Table 3
+
+cd knapsack
+python run_rows.py --rows B1 R1 B2 R2 B3 R3 B4 R4 B5 R5 -j 10   # Table 2
+python run_rows.py --rows U1 I5.1 U2 Q6 U3 E9 U4 L14 -j 8       # Table 3, with rows B2-B5 above
+python run_rows.py --rows 1 5 22 27 -j 4                        # Table 4
+
+cd pear
+./run_knapsack.sh                                               # Table 5, binary knapsack; App. H.2
+./run_portfolio.sh                                              # Table 5, time-series portfolio
+./run_ablation.sh                                               # Fig. 4(a, b): constraint weights, dXPP, mu
+```
+
+The README of each folder lists the command for every table row.
+
+## Evaluation
+
+```bash
+cd operators && python check_operators.py                       # Tables 12 and 13
+cd tsp       && python evaluate.py --data $DATA MODEL.pt         # test regret of a trained predictor
+cd tsp       && python make_table.py                            # trained rows against the paper
+cd knapsack  && python make_table.py
+cd pear      && python ablation_table.py
+```
+
+The scripts of `pear/` score the validation-selected model of each run on the test split once.
+
+## Pre-trained models
+
+[`tsp/models/`](tsp/models) holds the seed-0 predictor of the selected VSJ rows of Tables 3 and 4 on the TSP;
+[`tsp/README.md`](tsp/README.md) lists their test regret.
+
+## Results
+
+Test regret, mean +- sample standard deviation; lower is better. Native is the established backward rule.
+
+| Problem | Backward rule | Native | VSJ | Seeds |
+|---|---|---|---|---|
+| TSP | SparseMAP prior | 0.1676 +- 0.0041 | 0.0970 +- 0.0081 | 5 |
+| TSP | OptNet prior | 0.2619 +- 0.0738 (3 seeds) | 0.0975 +- 0.0070 | 5 |
+| TSP | Entropy-KKT prior | 0.1914 +- 0.0188 | 0.1727 +- 0.0502 | 5 |
+| TSP | Log-barrier KKT prior | 0.2014 +- 0.0112 | 0.1553 +- 0.0603 | 5 |
+| TSP | SPO+ | 0.0133 +- 0.0148 | 0.0065 +- 0.0129 | 20 |
+| TSP | Blackbox | 0.4549 +- 0.9334 | 0.0030 +- 0.0135 | 20 |
+| Fractional knapsack | SparseMAP prior | 0.0548 +- 0.0124 | 0.0535 +- 0.0049 | 5 |
+| Fractional knapsack | OptNet prior | 0.0745 +- 0.0160 | 0.0540 +- 0.0021 | 5 |
+| Fractional knapsack | Entropy-KKT prior | 0.0503 +- 0.0037 | 0.0501 +- 0.0034 | 5 |
+| Fractional knapsack | Log-barrier KKT prior | 0.0501 +- 0.0040 | 0.0493 +- 0.0033 | 5 |
+| Fractional knapsack | SPO+ | 0.0732 +- 0.0453 | 0.0491 +- 0.0035 | 5 |
+| Fractional knapsack | Blackbox | 0.0496 +- 0.0031 | 0.0497 +- 0.0030 | 5 |
+| Binary knapsack (%) | PEAR | 0.4436 +- 0.0466 | 0.3766 +- 0.0293 | 10 |
+| Binary knapsack (%) | dXPP | 0.4587 +- 0.0346 | 0.3834 +- 0.0284 | 10 |
+| Time-series portfolio (%) | PEAR | 84.86 +- 5.89 | 81.25 +- 3.31 | 10 |
+
+The VSJ entry is the configuration selected on validation data in the first twelve rows, Adaptive VSJ in the dXPP row
+(Fig. 4(a)), and the configuration with the lowest mean test regret of Table 5 in the PEAR rows (Adaptive VSJ-PEAR and
+Strict VSJ).
+
+## Citation
+
+```bibtex
+@inproceedings{dogan2027variational,
+  title     = {Variational Surrogate Jacobians: A Framework for Constrained Gradient Propagation},
+  author    = {Dogan, Adnan Harun and Arasli, Dogukan and Kalkan, Sinan and Akbas, Emre and Oksuz, Kemal},
+  booktitle = {International Conference on Learning Representations},
+  year      = {2027},
+  url       = {https://openreview.net/forum?id=7VGMLbOJSr}
+}
+```
+
+## Third-party code
+
+- `knapsack/Knapsack/` and `operators/intopt/` are code of the
+  [PredOpt benchmark](https://github.com/PredOpt/predopt-benchmarks) (MIT, `knapsack/LICENSE`, `operators/intopt/LICENSE`).
+- `pear/benchmarks/pear/upstream/` is PEAR's released code at commit `bb00e7b` (MIT,
+  `pear/benchmarks/pear/upstream/LICENSE`); `pear/benchmarks/pear/provenance.json` names the archive and its sha256.
+- `pear/run_ablation.sh` downloads [dXPP](https://github.com/mmmmmmlinghu/dXPP) at commit `9300295` (MIT).
+- `tsp/gurobi_tsp.py` follows the solver of
+  [blackbox-backprop](https://github.com/martius-lab/blackbox-backprop) (MIT, `tsp/LICENSE.blackbox-backprop`).
