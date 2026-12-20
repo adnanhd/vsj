@@ -1,0 +1,8 @@
+.venv/
+artifacts/
+__pycache__/
+
+# Vendored Python modules, not generated datasets.
+!upstream/pkg/pyepo/data/
+!upstream/pkg/pyepo/data/*.py
+*.pyc

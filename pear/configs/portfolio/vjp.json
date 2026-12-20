@@ -1,0 +1,1 @@
+{"name": "vjp", "family": "vjp", "mu": 0.1, "lr": 0.001, "metric": "covariance", "prior": "covariance", "ni": 0.0}

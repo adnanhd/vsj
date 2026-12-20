@@ -1,0 +1,1 @@
+{"name": "adaptive", "family": "native", "mu": 0.01, "lr": 0.001, "metric": "covariance", "prior": "covariance", "ni": 0.0}

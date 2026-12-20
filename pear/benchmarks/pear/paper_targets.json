@@ -1,0 +1,53 @@
+{
+  "source": "https://arxiv.org/html/2605.01361v2",
+  "method": "PEAR",
+  "seeds": 5,
+  "seed_ids": [0, 1, 2, 3, 4],
+  "seed_source": "Appendix E explicitly specifies seeds {0,1,2,3,4}; the released upstream scripts/run_lp.sh uses the same seed IDs.",
+  "note": "Published targets, not reproduced results. Tables 1 and 5 print different standard deviations for the same clean degree-8 training-capacity result; retain both and report both sample/population reproduction standard deviations.",
+  "knapsack_degree4_noise0": {
+    "table": 1,
+    "degree": 4,
+    "regret_mean_percent": 0.315,
+    "regret_std_percent": 0.020,
+    "time_mean_seconds": 305.2,
+    "time_std_seconds": 40.8
+  },
+  "knapsack_degree6_noise0": {
+    "table": 1,
+    "degree": 6,
+    "regret_mean_percent": 0.388,
+    "regret_std_percent": 0.032,
+    "time_mean_seconds": 261.7,
+    "time_std_seconds": 37.4
+  },
+  "knapsack_noise0": {
+    "table": 1,
+    "regret_mean_percent": 0.437,
+    "regret_std_percent": 0.043,
+    "time_mean_seconds": 271.7,
+    "time_std_seconds": 57.0
+  },
+  "knapsack_noise0.1": {"table": 2, "regret_mean_percent": 0.49, "regret_std_percent": 0.05},
+  "knapsack_noise0.3": {"table": 2, "regret_mean_percent": 0.86, "regret_std_percent": 0.05},
+  "knapsack_noise0.5": {"table": 2, "regret_mean_percent": 1.58, "regret_std_percent": 0.08},
+  "knapsack_capacity0.3_clean_checkpoint": {"table": 5, "regret_mean_percent": 1.628, "regret_std_percent": 0.233},
+  "knapsack_capacity0.5_clean_checkpoint": {"table": 5, "regret_mean_percent": 0.437, "regret_std_percent": 0.038},
+  "knapsack_capacity0.7_clean_checkpoint": {"table": 5, "regret_mean_percent": 0.554, "regret_std_percent": 0.058},
+  "knapsack_capacity0.9_clean_checkpoint": {"table": 5, "regret_mean_percent": 1.232, "regret_std_percent": 0.197},
+  "portfolio": {
+    "table": 3,
+    "regret_mean_percent": 85.38,
+    "regret_std_percent": 6.91,
+    "time_mean_seconds": 122.3,
+    "time_std_seconds": 38.6,
+    "cumulative_return_mean_percent": 184.19,
+    "cumulative_return_std_percent": 86.24,
+    "annualized_return_mean_percent": 58.84,
+    "annualized_return_std_percent": 19.49,
+    "sharpe_mean": 1.44,
+    "sharpe_std": 0.47,
+    "max_drawdown_mean_percent": -29.35,
+    "max_drawdown_std_percent": 5.36
+  }
+}

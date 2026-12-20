@@ -1,0 +1,1 @@
+{"name": "vjp_cap", "backward": "vjp", "learning_rate": 0.003, "mu": 1.0, "entropy_metric": false, "seeds": [0, 1, 2, 3, 4], "evaluate_test": false, "vjp_source": "pear", "metric_style": "capacity", "vjp_strength": 1.0, "prediction_anchor": 0.0, "ni_strength": 0.0, "source_ni": null, "prior_style": "curvature", "capacity_mu_scale": 1.0, "signal": "decision"}

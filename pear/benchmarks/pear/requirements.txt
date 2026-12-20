@@ -1,0 +1,22 @@
+# Lightweight pins from upstream/environment.yml. Install in an isolated venv.
+# The existing CUDA-enabled torch and cvxpylayers can be inherited; actual
+# versions (including deviations from upstream) are recorded for every run.
+numpy==1.26.4
+scipy==1.15.3
+osqp==1.0.5
+gurobipy==12.0.0
+pandas==2.3.3
+scikit-learn==1.7.2
+networkx==3.4.2
+tqdm==4.67.1
+seaborn==0.13.2
+pathos==0.3.4
+dill==0.4.0
+pyomo==6.9.5
+qpth==0.0.18
+torch>=2.0
+cvxpy==1.7.5
+cvxpylayers>=0.1.6
+highspy==1.15.1
+pydantic==2.13.4
+qpsolvers==4.13.0
