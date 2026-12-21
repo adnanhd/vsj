@@ -16,10 +16,14 @@ import torch
 
 class BinaryScorer:
     def __init__(self, weights, capacities, workers):
+        import gurobipy as gp
+
         self.weights, self.capacities = np.array(weights), np.array(capacities)
         self.local = threading.local()
         self.resources = []
         self.resource_lock = threading.Lock()
+        # Opened before the workers' environments: without it gurobipy 13.0.3 under a WLS licence crashes in them.
+        self.environment = gp.Env(params={"OutputFlag": 0})
         self.pool = ThreadPoolExecutor(max_workers=workers, initializer=self._initialize)
 
     def _initialize(self):
@@ -68,3 +72,4 @@ class BinaryScorer:
         for model, environment in self.resources:
             model.dispose()
             environment.dispose()
+        self.environment.dispose()
