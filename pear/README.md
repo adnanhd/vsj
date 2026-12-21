@@ -1,4 +1,4 @@
-# PEAR benchmark: Table 5, Fig. 4, Table 22 and App. H.2
+# PEAR benchmark: Tables 5, 10 and 22, Fig. 4 and App. H.2
 
 **Setup.** Follows the PEAR release: Python 3.10, a CUDA GPU, and a Gurobi
 license (PEAR's binary-knapsack oracle and portfolio evaluator use Gurobi).
@@ -92,6 +92,33 @@ mean +- sample std over seeds 0-9. The values plotted in the paper:
 |---|---|---|---|---|---|---|---|---|
 | PEAR | 0.4525 | 0.4522 | 0.4523 | 0.4415 | 0.4266 | 0.3932 | 0.3933 | 0.4687 |
 | VSJ | 0.4525 | 0.4522 | 0.4512 | 0.4457 | 0.4301 | 0.3781 | 0.3578 | 0.4050 |
+
+Table 10 (App. H.3), frozen-state diagnostics of the portfolio composition: after `./run_portfolio.sh`,
+`python portfolio_composition.py` takes the best-validation models of the arms `pear` and `vjp` of seeds 0-4, replays
+32 evenly spaced validation windows (indices `round(linspace(0, 284, 32))`) as one batch through PEAR's OSQP forward,
+its native backward and the correction of the `vjp` arm, and prints the table's rows, mean +- sample std over the
+seeds, next to the paper's values, then the counts quoted in App. H.3. No model is trained and no test data are read;
+`--device cpu` runs it without a GPU in under a minute. PEAR's OSQP stops at 50 iterations and its backward runs in
+float32, so other checkpoints or another device give other states; the rows of `F_P g` and of finite arithmetic are
+float32 roundoff and change with the device. The values printed in the paper, from H100 checkpoints:
+
+| Quantity | PEAR checkpoints | Adaptive VSJ-PEAR checkpoints |
+|---|---|---|
+| norm of g | 1.679 +- 0.250 | 1.156 +- 0.303 |
+| norm of F_P g | (4.55 +- 0.68)e-5 | (4.69 +- 0.38)e-5 |
+| norm of F_V g | 0.217 +- 0.151 | 0.0498 +- 0.0868 |
+| budget residual 100 r_eq | 2.85 +- 0.53 | 2.92 +- 0.48 |
+| PEAR-bound residual 100 r_P | 43.90 +- 4.42 | 45.36 +- 5.74 |
+| VSJ-bound residual 100 r_V | 46.99 +- 3.82 | 46.07 +- 5.31 |
+| total, norm of (A-I) g | 0.1528 +- 0.0708 | 0.0444 +- 0.0688 |
+| geometry, norm of (A-I) g_0 | 0.1528 +- 0.0708 | 0.0444 +- 0.0688 |
+| ridge, norm of (A-I)(g_eps - g_0) | (3.80 +- 0.85)e-9 | (4.00 +- 0.37)e-9 |
+| finite arithmetic, norm of (A-I)(g - g_eps) | (4.02 +- 0.71)e-5 | (4.11 +- 0.30)e-5 |
+| PEAR rows, adaptive (%) | 46.80 +- 3.27 | 48.15 +- 6.73 |
+| PEAR rows, strict (%) | 55.00 +- 1.71 | 56.88 +- 8.67 |
+| VSJ rows, adaptive (%) | 49.04 +- 2.58 | 48.79 +- 6.39 |
+| VSJ rows, strict (%) | 59.19 +- 2.47 | 57.92 +- 7.94 |
+| strict-adaptive gap, VSJ rows (%) | 17.95 +- 2.89 | 17.71 +- 4.22 |
 
 Table 22, binary knapsack row: `relax_agreement.py train` runs Adaptive VSJ-PEAR (arm `vjp_cap` of
 `weight_ablation.py`, 1000-epoch cap, no time cap) and keeps the predicted costs of the first 100 training instances at
