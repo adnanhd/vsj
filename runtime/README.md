@@ -45,8 +45,8 @@ Native and VSJ of a seed train on the same batches: `batches.csv` holds a CRC32 
 and the values printed in the paper. Three knapsack configurations differ from their table row in a setting that the
 timed runs used: the SparseMAP native (row B2) at learning rate 1, and both Log-barrier arms (rows B5 and L14) at
 mu = 10, the VSJ arm at learning rate 1. The SPO+ composition on MNIST matching (row 9) uses the fixed metric M = 10 I,
-as the timed run did. The five Panel A rows of MNIST matching are not in this repository: their native rules are
-implementations outside `matching/`.
+as the timed run did. The Panel A rows of MNIST matching are rows B1-B5 (native) and R1-R5 (matched VSJ) of
+`matching/matching_rows.json`; the SparseMAP native needs LP-SparseMAP, built as `matching/README.md` describes.
 
 **Timings depend on the machine.** The paper's values were measured on one shared CPU server; another machine, another
 load or other library builds give other absolute values; the ratio of VSJ to native is the quantity to compare. The

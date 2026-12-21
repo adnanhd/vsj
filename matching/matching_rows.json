@@ -3,5 +3,15 @@
  {"table": "14", "row": "25", "name": "Blackbox + Adaptive VSJ (M = I, adaptive Omega mu = 1e-2)", "config": {"update": "blackbox", "omega": 0.01}, "test_regret": "0.0000+-0.0000", "seeds": 5},
  {"table": "21", "row": "26", "name": "Blackbox + VSJ (M = I, adaptive Omega mu = 1e-1)", "config": {"update": "blackbox", "omega": 0.1}, "test_regret": null, "seeds": 3},
  {"table": "21", "row": "1", "name": "SPO+", "config": {"update": "spo"}, "test_regret": null, "seeds": 3},
- {"table": "21", "row": "9", "name": "SPO+ + VSJ (M = 10 I, adaptive Omega mu = 1e-2)", "config": {"update": "spo", "metric": 10.0, "omega": 0.01}, "test_regret": null, "seeds": 3}
+ {"table": "21", "row": "9", "name": "SPO+ + VSJ (M = 10 I, adaptive Omega mu = 1e-2)", "config": {"update": "spo", "metric": 10.0, "omega": 0.01}, "test_regret": null, "seeds": 3},
+ {"table": "21", "row": "B1", "name": "Identity, native", "config": {"native": "identity"}, "test_regret": null, "seeds": 3},
+ {"table": "21", "row": "B2", "name": "SparseMAP, native (LP-SparseMAP)", "config": {"native": "sparsemap"}, "test_regret": null, "seeds": 3},
+ {"table": "21", "row": "B3", "name": "OptNet, native", "config": {"native": "optnet"}, "test_regret": null, "seeds": 3},
+ {"table": "21", "row": "B4", "name": "Entropy-KKT, native", "config": {"native": "entropy"}, "test_regret": null, "seeds": 3},
+ {"table": "21", "row": "B5", "name": "Log-barrier KKT, native", "config": {"native": "logbarrier"}, "test_regret": null, "seeds": 3},
+ {"table": "21", "row": "R1", "name": "Identity, matched VSJ", "config": {"vsj": {"forward": "I", "metric": "I", "omega": 0}}, "test_regret": null, "seeds": 3},
+ {"table": "21", "row": "R2", "name": "SparseMAP, matched VSJ", "config": {"vsj": {"forward": "P", "metric": "P", "omega": "I"}}, "test_regret": null, "seeds": 3},
+ {"table": "21", "row": "R3", "name": "OptNet, matched VSJ", "config": {"vsj": {"forward": "Q", "metric": "Q", "omega": "I"}}, "test_regret": null, "seeds": 3},
+ {"table": "21", "row": "R4", "name": "Entropy-KKT, matched VSJ", "config": {"vsj": {"forward": "H_Ent", "metric": "H_Ent", "omega": "I"}}, "test_regret": null, "seeds": 3},
+ {"table": "21", "row": "R5", "name": "Log-barrier KKT, matched VSJ", "config": {"vsj": {"forward": "H_Log", "metric": "H_Log", "omega": "I"}}, "test_regret": null, "seeds": 3}
 ]

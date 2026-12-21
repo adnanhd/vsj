@@ -13,7 +13,7 @@ import torch
 import torch.nn.functional as F
 
 from grid_matching import edge_costs, perfect_matchings
-from rules import Blackbox, Project, Projection, SPOPlus
+from rules import Blackbox, LearnedQ, Project, Projection, SPOPlus, explicit_rule, learns_q
 
 TRAINING = dict(epochs=30, batch=70, lr=1e-3, milestones=(10, 20), channels=20, blackbox_lambda=10.0, train_size=None)
 CELL = 22  # pixels per side of a cell
@@ -82,8 +82,11 @@ def hamming(found, true):
     return (found * (1.0 - true) + (1.0 - found) * true).mean(0).sum()
 
 
-def build_loss(config, k, settings):
-    """loss(predicted edge costs, digits, optimal matchings) of one configuration."""
+def build_loss(config, k, settings, model):
+    """loss(predicted edge costs, digits, optimal matchings) of one configuration; model.q is the learned Q, if any."""
+    if "native" in config or "vsj" in config:
+        rule = explicit_rule(k, config)
+        return lambda costs, digits, matchings: hamming(rule(costs, model.q() if learns_q(config) else None), matchings)
     projection = Projection(k, config["omega"], config.get("metric", 1.0)) if "omega" in config else None
 
     def loss(costs, digits, matchings):
@@ -134,9 +137,11 @@ def main():
     k = digits.shape[1]
     statistics = cell_statistics(images, k)
     model = PureConvNet(settings["channels"])
+    if learns_q(config):
+        model.q = LearnedQ(matchings.shape[1])  # OptNet's Q, trained with the network
     optimizer = torch.optim.Adam(model.parameters(), lr=settings["lr"])
     schedule = torch.optim.lr_scheduler.MultiStepLR(optimizer, milestones=list(settings["milestones"]), gamma=0.1)
-    loss_of = build_loss(config, k, settings)
+    loss_of = build_loss(config, k, settings, model)
     order, first = np.arange(settings["train_size"] or len(digits)), 1
 
     saved = os.path.join(args.out, "checkpoint.pt")

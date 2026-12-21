@@ -5,3 +5,10 @@ highspy==1.16.1
 pydantic==2.14.4
 pillow==12.3.0
 typing_extensions
+cvxpy==1.7.5
+cvxpylayers==0.1.9
+diffcp==1.1.8
+scs==3.2.11
+clarabel==0.11.1
+osqp==1.1.3
+qpth==0.0.18

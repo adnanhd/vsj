@@ -21,7 +21,7 @@ def main():
     for path in args.models:
         state = torch.load(path, map_location="cpu", weights_only=True)
         model = PureConvNet(state["conv1.weight"].shape[0])
-        model.load_state_dict(state)
+        model.load_state_dict({key: value for key, value in state.items() if not key.startswith("q.")})  # without Q
         print(f"{path}\t{evaluate(model, data, statistics, TRAINING['batch']):.6f}", flush=True)
 
 

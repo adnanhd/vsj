@@ -1,4 +1,4 @@
-# MNIST perfect matching (4x4 boards): Table 14
+# MNIST perfect matching (4x4 boards): Tables 14 and 21
 
 A convolutional network reads each 22x22 cell of a 4x4 board of MNIST digits and returns a vertex cost; the edge between
 two adjacent cells costs 10 c_u + c_v, u the left or upper cell. The solver returns the minimum-cost perfect matching of
@@ -12,6 +12,17 @@ optimal cost zero).
 cd matching
 python3.12 -m venv .venv && . .venv/bin/activate
 pip install -r requirements.txt
+```
+
+Row B2, the SparseMAP native, also needs [LP-SparseMAP](https://github.com/deep-spin/lp-sparsemap) (MIT, its AD3 core
+LGPL-3.0), which has no wheel for Python 3.12 and is built from source. The build needs a C++ compiler and the Eigen 3
+headers (`apt install libeigen3-dev`, or a checkout of Eigen 3.4.0 given as `EIGEN_DIR`); its `setup.py` needs
+setuptools < 70, and one of its headers lacks `#include <tuple>`, which `CFLAGS` adds:
+
+```bash
+pip install "setuptools<70" wheel Cython==3.0.11
+EIGEN_DIR=/path/to/eigen CFLAGS="-include tuple" pip install --no-build-isolation \
+    "lp-sparsemap @ git+https://github.com/deep-spin/lp-sparsemap@14bfba0f6fac4467badd7578ab3205a0fe011569"
 ```
 
 **Data.** The boards are those of the MNIST matching task of
@@ -61,14 +72,21 @@ with M = I, adaptive weights of temperature 1e-2 and strict degree equalities.
 The paper's runs gave 2.3e-05, 0, 3.7e-05, 0 and 0 for seeds 0-4 of row 22, and 2.5e-05, 2.5e-05, 2.5e-05, 0 and 0
 for row 25.
 
-Rows 1, 9 and 26 of `matching_rows.json` are SPO+ and the VSJ compositions of SPO+ and Blackbox whose cost per batch
-Tab. 21 reports (seeds 0-2); the paper reports no regret for them.
+Rows 1, 9 and 26 of `matching_rows.json` are SPO+ and the VSJ compositions of SPO+ and Blackbox, and rows B1-B5 and
+R1-R5 the native explicit rules (Identity, SparseMAP, OptNet, Entropy-KKT, Log-barrier KKT) and their matched VSJ
+configurations, whose cost per batch Tab. 21 reports (`../runtime/`, seeds 0-2); the paper reports no regret for them.
+In rows B1-B5 and R1-R5 the regularizers have strength 1 (tau of SparseMAP, epsilon of the entropy, mu of the log
+barrier), OptNet's Q = L L^T + 1e-4 I is trained with the network (L starts at tril(rand), seed 0), and the programs
+drop the one dependent degree row, except LP-SparseMAP, which takes each of the 16 rows as an XOR factor, and the LP of
+R1.
 
 ### Files
 
 - `grid_matching.py`: the grid graph, its exact matching (an assignment over the checkerboard bipartition, by scipy)
   and the edge costs of the vertex costs.
-- `rules.py`: Blackbox, after the solver of [blackbox-backprop](https://github.com/martius-lab/blackbox-backprop)
-  (MIT, `LICENSE.blackbox-backprop`), SPO+, and the VSJ projection of their update, from the library in `../pear/vsj`.
+- `rules.py`: the native explicit rules (Identity; SparseMAP by lp-sparsemap; OptNet by qpth; Entropy-KKT and
+  Log-barrier KKT by cvxpylayers) and their matched VSJ layers; Blackbox, after the solver of
+  [blackbox-backprop](https://github.com/martius-lab/blackbox-backprop) (MIT, `LICENSE.blackbox-backprop`), SPO+, and
+  the VSJ projection of their update. VSJ is the library in `../knapsack/vsj`.
 - `train.py`: data, network, training and evaluation. `make_data.py`: the boards. `matching_rows.json`: the
   configuration of each row.
