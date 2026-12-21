@@ -33,6 +33,10 @@ stopped run continues from its last epoch. `--device cuda` trains row B3 on a GP
 program run there and the tours are decoded on the CPU. The other rules solve on the CPU and keep the default
 `--device cpu`. qpth factors without pivoting on a GPU, so B3's gradients on the first batch differ from a CPU run
 by 0.75% of their norm.
+`--threads` sets the BLAS and torch threads of each run (default 1; the paper's runs had 16 on other CPUs). The
+trained networks tie many edge costs, so a seed's test regret moves with the machine and the thread count:
+scoring the paper's seed-0 model of row R1 on another machine gives 0.4087 against its recorded 0.4036. The mean and
+spread over seeds are what a rerun reproduces.
 
 **Evaluate** a trained predictor, a run's `model.pt` or one of `models/`:
 

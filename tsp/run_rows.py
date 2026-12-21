@@ -21,6 +21,8 @@ def main():
     parser.add_argument("--out", default=os.path.join(HERE, "runs"))
     parser.add_argument("-j", "--jobs", type=int, default=1, help="runs at a time")
     parser.add_argument("--workers", type=int, default=1, help="threads per run")
+    parser.add_argument("--threads", type=int, default=1,
+                        help="BLAS and torch threads per run; the paper's runs had 16, and the trajectory depends on it")
     parser.add_argument("--keep-epochs", nargs="*", default=[], help="also save the model after these epochs (Table 22)")
     parser.add_argument("--device", default="cpu", help="cpu, or cuda for the OptNet row B3")
     args = parser.parse_args()
@@ -28,7 +30,8 @@ def main():
     unknown = set(args.rows or []) - set(rows)
     if unknown:
         parser.error(f"unknown rows: {' '.join(sorted(unknown))}")
-    env = dict(os.environ, OMP_NUM_THREADS="1", MKL_NUM_THREADS="1", OPENBLAS_NUM_THREADS="1")
+    threads = str(args.threads)
+    env = dict(os.environ, OMP_NUM_THREADS=threads, MKL_NUM_THREADS=threads, OPENBLAS_NUM_THREADS=threads)
 
     def run(task):
         row, seed = task

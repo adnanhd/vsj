@@ -1,5 +1,5 @@
-"""The exact tour of a distance matrix: Gurobi with lazy subtour cuts, after the solver of
-github.com/martius-lab/blackbox-backprop (MIT, LICENSE.blackbox-backprop)."""
+"""The exact tour of a distance matrix: Gurobi with lazy subtour cuts, the model of
+github.com/martius-lab/blackbox-backprop (MIT, LICENSE.blackbox-backprop) as the paper's runs built it."""
 import gurobipy as gp
 import numpy as np
 from gurobipy import GRB
@@ -15,48 +15,70 @@ def environment():
     return _ENV
 
 
-def shortest_cycle(adjacency):
-    """The smallest cycle of a graph in which every node has degree two."""
-    unseen, best = set(range(len(adjacency))), None
-    while unseen:
-        node, cycle = min(unseen), []
-        while node is not None:
-            unseen.discard(node)
+def shortest_cycle(k, edges):
+    """The shortest cycle of the selected (i, j) pairs, each edge listed from both ends."""
+    seen, cycles, neighbours = [False] * k, [], [[] for _ in range(k)]
+    for i, j in edges:
+        neighbours[i].append(j)
+    while sum(map(len, cycles)) < k:
+        node = seen.index(False)
+        cycle = [node]
+        while True:
+            seen[node] = True
+            ahead = [j for j in neighbours[node] if not seen[j]]
+            if not ahead:
+                break
+            node = ahead[0]
             cycle.append(node)
-            node = next((int(j) for j in np.flatnonzero(adjacency[node]) if j in unseen), None)
-        if best is None or len(cycle) < len(best):
-            best = cycle
-    return best
+        cycles.append(cycle)
+    return min(cycles, key=len)
 
 
 def exact_tour(distances, time_limit=0.0):
-    """The 0/1 adjacency matrix of the shortest tour; with a time limit, of the best tour found within it."""
+    """The 0/1 adjacency matrix of the shortest tour; with a time limit, of the best tour found within it.
+
+    One binary per pair i >= j at cost distances[i][j], the diagonal held at 0; variables, rows and cuts are added
+    in the order of the paper's solver, which decides the tour Gurobi returns when several tie."""
     k = len(distances)
-    rows, cols = np.triu_indices(k, 1)
     with gp.Model(env=environment()) as model:
+        model.Params.OutputFlag = 0
         model.Params.Threads = 1
-        model.Params.MIPGap = model.Params.MIPGapAbs = 0.0
-        model.Params.LazyConstraints = 1
         if time_limit > 0:
             model.Params.TimeLimit = time_limit
-        edges = model.addMVar(len(rows), obj=np.asarray(distances, dtype=float)[rows, cols], vtype=GRB.BINARY)
+        model.Params.MIPGap = model.Params.MIPGapAbs = 0.0
+        x = {}
         for i in range(k):
-            model.addConstr(edges[(rows == i) | (cols == i)].sum() == 2)
+            for j in range(i + 1):
+                x[i, j] = x[j, i] = model.addVar(obj=0.0 if i == j else distances[i][j], vtype=GRB.BINARY,
+                                                 name=f"e{i}_{j}")
+            model.update()
+        for i in range(k):
+            model.addConstr(gp.quicksum(x[i, j] for j in range(k)) == 2)
+            x[i, i].ub = 0
+        model.update()
+        model.Params.LazyConstraints = 1
 
         def cut_subtours(m, where):
             if where != GRB.Callback.MIPSOL:
                 return
-            adjacency = np.zeros((k, k), dtype=bool)
-            adjacency[rows, cols] = m.cbGetSolution(edges) > 0.5
-            cycle = shortest_cycle(adjacency | adjacency.T)
+            edges = []
+            for i in range(k):
+                value = m.cbGetSolution([x[i, j] for j in range(k)])
+                edges += [(i, j) for j in range(k) if value[j] > 0.5]
+            cycle = shortest_cycle(k, edges)
             if len(cycle) < k:
-                inside = np.isin(rows, cycle) & np.isin(cols, cycle)
-                m.cbLazy(edges[inside].sum() <= len(cycle) - 1)
+                inside = 0
+                for a in range(len(cycle)):
+                    for b in range(a + 1, len(cycle)):
+                        inside += x[cycle[a], cycle[b]]
+                m.cbLazy(inside <= len(cycle) - 1)
 
         model.optimize(cut_subtours)
+        value = model.getAttr("x", x)
         tour = np.zeros((k, k))
-        tour[rows, cols] = edges.X > 0.5
-    return tour + tour.T
+        for (i, j), v in value.items():
+            tour[i, j] = v > 0.5
+    return tour
 
 
 def exact_tours(batch, time_limit=0.0):

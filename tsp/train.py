@@ -43,11 +43,12 @@ def load_split(folder, split, flags):
 
 
 def load_flags(folder):
-    """The country flags, normalized per channel."""
+    """The country flags, normalized per channel, C-contiguous as [N, 3, 20, 40] so the convolutions see the
+    memory layout the paper's runs had."""
     flags = np.array([row[2] for row in np.load(os.path.join(folder, "countries.npy"), allow_pickle=True)])
     flags = flags.transpose(0, 3, 1, 2).astype(np.float32)
     axes = dict(axis=(0, 2, 3), keepdims=True)
-    return (flags - flags.mean(**axes)) / (flags.std(**axes) + 1e-5)
+    return np.ascontiguousarray((flags - flags.mean(**axes)) / (flags.std(**axes) + 1e-5))
 
 
 def predicted_distances(model, flags):
