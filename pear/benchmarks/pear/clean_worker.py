@@ -3,6 +3,7 @@
 Changes are explicit: a selected backward, Gurobi Threads=1, CPU affinity,
 observational instrumentation, and withholding candidate test evaluation.
 Data-cache locking ends BEFORE training, never serializing the GPU queues.
+An arm with backward "mse" trains PEAR's own MSE trainer (its --method mse).
 """
 
 from __future__ import annotations
@@ -157,8 +158,8 @@ def run(args):
     osqp.OSQP.solve = osqp_solve
     gp.Model.optimize = optimize
     native_args = SimpleNamespace(
-        prob="ks", method="projection", num_item=100, feat_dim=5, deg=degree, noise=0.0,
-        n_train=1000, n_val=500, n_test=500, epochs=args.epochs, batch=BATCH_SIZE,
+        prob="ks", method="mse" if arm.backward == "mse" else "projection", num_item=100, feat_dim=5,
+        deg=degree, noise=0.0, n_train=1000, n_val=500, n_test=500, epochs=args.epochs, batch=BATCH_SIZE,
         lr=arm.learning_rate, epsilon=0.01, fwd_smooth=0.1, ni_eta=0.1,
         ni_reg=1e-8, ni_delta=1e-6, seed=args.seed, hidden=[], smoothing=20,
         n_samples=1, sigma=1.0, threshold=-0.1, no_data_cache=False,
@@ -210,7 +211,7 @@ def run(args):
         nonlocal training_started, phase, last_forward_end, epoch_order, scorer
         trainer = original_create(*pos, **kw)
         trainer.max_time = args.max_seconds
-        if arm.backward != "native":
+        if arm.backward not in ("native", "mse"):
             trainer.loss_fn = VSJLoss(trainer.loss_fn, arm)
         trainer_box.append(trainer)
         if args.validation_workers > 1:

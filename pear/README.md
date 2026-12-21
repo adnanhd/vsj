@@ -1,4 +1,4 @@
-# PEAR benchmark: Tables 5, 10 and 22, Fig. 4 and App. H.2
+# PEAR benchmark: Tables 5, 10 and 22, Figs. 4 and 5 and App. H.2
 
 **Setup.** Follows the PEAR release: Python 3.10, a CUDA GPU, and a Gurobi
 license (PEAR's binary-knapsack oracle and portfolio evaluator use Gurobi).
@@ -19,7 +19,8 @@ then scores the saved validation-selected checkpoint of each run on the test spl
 ./run_ablation.sh                      # Fig. 4(a, b): constraint weights, dXPP and mu on the binary knapsack
 ```
 
-`PARALLEL=1` runs the arms concurrently on one GPU.
+`PARALLEL=1` runs the arms concurrently on one GPU; `ARMS` and `SEEDS` select a subset, for example
+`ARMS=mse ./run_knapsack.sh`.
 
 The knapsack arms of Table 5 have no time limit: they train until validation early stopping. The matched arms of
 App. H.2 stop after `MAX_SECONDS` seconds at the latest (default 600, PEAR's training cap). On a machine slower than
@@ -35,6 +36,7 @@ Binary knapsack (degree 8), test regret (%):
 
 | Arm | Config | Test regret |
 |---|---|---|
+| MSE | `configs/knapsack/mse.json` | 2.1993 +- 0.3421 |
 | PEAR | `configs/knapsack/pear.json` | 0.4436 +- 0.0466 |
 | VSJ recovery of PEAR | `configs/knapsack/recovery.json` | 0.4387 +- 0.0451 |
 | Strict VSJ | `configs/knapsack/strict.json` | 1.9721 +- 1.2525 |
@@ -53,13 +55,18 @@ Time-series portfolio:
 
 | Arm | Config | Regret (%) | Cumulative return (%) | Annualized return (%) | Sharpe | Signed max. drawdown (%) |
 |---|---|---|---|---|---|---|
+| MSE | arm `mse` | 98.72 +- 1.27 | 40.25 +- 12.00 | 21.94 +- 3.72 | 0.58 +- 0.10 | -51.75 +- 1.97 |
 | PEAR | `configs/portfolio/pear.json` | 84.86 +- 5.89 | 224.84 +- 113.57 | 66.79 +- 22.79 | 1.62 +- 0.49 | -29.23 +- 5.66 |
 | VSJ recovery of PEAR | `configs/portfolio/recovery.json` | 84.86 +- 5.89 | 224.84 +- 113.57 | 66.79 +- 22.79 | 1.62 +- 0.49 | -29.23 +- 5.66 |
 | Strict VSJ | `configs/portfolio/strict.json` | 81.25 +- 3.31 | 284.03 +- 72.56 | 79.96 +- 13.51 | 1.89 +- 0.28 | -27.89 +- 3.56 |
 | Adaptive VSJ | `configs/portfolio/adaptive.json` | 81.88 +- 5.03 | 276.75 +- 108.33 | 76.96 +- 21.22 | 1.86 +- 0.43 | -31.74 +- 5.37 |
 | Adaptive VSJ-PEAR | `configs/portfolio/vjp.json` | 82.63 +- 5.14 | 257.66 +- 100.89 | 73.71 +- 19.71 | 1.78 +- 0.44 | -27.03 +- 5.52 |
 
-The MSE rows of the table come from PEAR's released code (`--method mse`).
+The arm `mse` is PEAR's released two-stage baseline (`--method mse`), which fits the costs or returns by squared error
+alone. On the knapsack it is PEAR's MSE trainer with learning rate 0.01, early stopping on validation regret and
+PEAR's 600 s cap, run by the same worker and test pass as the other arms. On the portfolio it is PEAR's
+`experiments.qp.run --method mse` at its command-line defaults (learning rate 0.001, batch 64, patience 10, 100
+epochs, risk aversion 2), scored by `test_portfolio.py` as the other arms.
 
 Fig. 4(a, b), binary knapsack, test regret (%) over seeds 0-9:
 
@@ -92,6 +99,26 @@ here. The 600 s cap of `run_ablation.sh` makes dXPP's result depend on the speed
 Fig. 4(c), equal-step diagnostic: after `./run_knapsack.sh`, `python equal_step.py` takes the best-validation models
 of the arms `pear`, `adaptive` and `vjp_cap` on the first 32 test instances of each seed, moves every prediction by one
 PEAR step and by one Adaptive VSJ step of length alpha times its norm, and prints the test regret (%) each leaves,
+
+Fig. 5, prediction error versus decision quality: after `./run_knapsack.sh`, `python prediction_decision.py` takes the
+best-validation models of the arms `mse` and `adaptive` of seeds 0-9, predicts the 500 validation instances and prints,
+per seed and as the mean over seeds, the mean squared error of the predicted costs (over all 500 x 100 costs) and the
+validation regret (%) of their exact 0/1 optima (Gurobi, zero MIP gap), next to the values drawn in the paper (read from
+the marker centres of the figure's PDF):
+
+| Seed | MSE: error | MSE: regret | Adaptive VSJ: error | Adaptive VSJ: regret |
+|---|---|---|---|---|
+| 0 | 157.53 | 2.0951 | 217.51 | 0.3619 |
+| 1 | 104.35 | 2.0766 | 135.50 | 0.4168 |
+| 2 | 90.58 | 2.0729 | 125.87 | 0.3952 |
+| 3 | 172.16 | 1.9664 | 251.99 | 0.3658 |
+| 4 | 115.38 | 2.8081 | 178.56 | 0.4195 |
+| 5 | 640.87 | 1.6085 | 700.23 | 0.3295 |
+| 6 | 171.25 | 1.9805 | 249.83 | 0.3630 |
+| 7 | 113.76 | 2.3053 | 182.66 | 0.3318 |
+| 8 | 96.95 | 1.6285 | 111.48 | 0.3622 |
+| 9 | 130.84 | 2.1797 | 166.40 | 0.3821 |
+| mean | 179.37 | 2.0721 | 232.00 | 0.3728 |
 mean +- sample std over seeds 0-9. The values plotted in the paper:
 
 | alpha | 0 | 1e-4 | 3e-4 | 1e-3 | 3e-3 | 1e-2 | 3e-2 | 1e-1 |
