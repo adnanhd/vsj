@@ -1,4 +1,4 @@
-# Travelling salesman problem (Globe TSP, 40 cities): Tables 3, 4 and 11
+# Travelling salesman problem (Globe TSP, 40 cities): Tables 3, 4, 11 and 22
 
 A convolutional network sees the flags of 40 countries and places each country on the globe; the solver returns the
 shortest tour through the predicted places. Test regret is the length of that tour under the true distances divided by
@@ -78,6 +78,16 @@ Tab. 4, TSP rows:
 |---|---|---|
 | SPO+ | 0.0133 +- 0.0148 (1) | 0.0065 +- 0.0129 (4) |
 | Blackbox | 0.4549 +- 0.9334 (22) | 0.0030 +- 0.0135 (27) |
+
+Tab. 22, TSP row: constraint agreement at the Blackbox + VSJ predictor (row 27) after epochs 1, 50 and 100, seeds 0-9.
+`relax_agreement.py` solves the first 100 training instances exactly and as the degree-2 LP with subtour rows added
+until none is violated, and prints the share of LP edges at their upper bound that lie on the tour (precision) and of
+tour edges at their upper bound (recall), mean over instances, then over seeds, as a range over the three epochs:
+
+```bash
+python run_rows.py --data $DATA --rows 27 --seeds 0 1 2 3 4 5 6 7 8 9 --out runs/relax --keep-epochs 1 50 100 -j 10
+python relax_agreement.py --runs runs/relax/27 --data $DATA --workers 10  # paper: 95.5--96.1 and 85.8--87.9
+```
 
 ### Files
 

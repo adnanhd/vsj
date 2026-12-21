@@ -51,6 +51,8 @@ ARMS = {
     "adaptive_mu1": replace(BASE, name="adaptive_mu1", mu=1.0),
     "adaptive_mu0.1": replace(BASE, name="adaptive_mu0.1", mu=0.1),
     "adaptive_mu0.001": replace(BASE, name="adaptive_mu0.001", mu=0.001),
+    # Adaptive VSJ-PEAR of Table 5, for the constraint agreement of Table 22 (relax_agreement.py)
+    "vjp_cap": WeightArm("vjp_cap", "vjp", learning_rate=0.003, mu=1.0, metric_style="capacity", seeds=tuple(range(5))),
 }
 
 

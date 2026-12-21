@@ -1,4 +1,4 @@
-# PEAR benchmark: Table 5, Fig. 4 and App. H.2
+# PEAR benchmark: Table 5, Fig. 4, Table 22 and App. H.2
 
 **Setup.** Follows the PEAR release: Python 3.10, a CUDA GPU, and a Gurobi
 license (PEAR's binary-knapsack oracle and portfolio evaluator use Gurobi).
@@ -92,6 +92,19 @@ mean +- sample std over seeds 0-9. The values plotted in the paper:
 |---|---|---|---|---|---|---|---|---|
 | PEAR | 0.4525 | 0.4522 | 0.4523 | 0.4415 | 0.4266 | 0.3932 | 0.3933 | 0.4687 |
 | VSJ | 0.4525 | 0.4522 | 0.4512 | 0.4457 | 0.4301 | 0.3781 | 0.3578 | 0.4050 |
+
+Table 22, binary knapsack row: `relax_agreement.py train` runs Adaptive VSJ-PEAR (arm `vjp_cap` of
+`weight_ablation.py`, 1000-epoch cap, no time cap) and keeps the predicted costs of the first 100 training instances at
+every validation; `relax_agreement.py read` compares the active rows of the smoothed QP state with those of the exact
+0/1 solution at the first validation, the middle one and the best one, and prints precision and recall (%), mean over
+instances, then over seeds, as a range over the three checkpoints:
+
+```bash
+for s in 0 1 2 3 4 5 6 7 8 9; do
+  python relax_agreement.py train --seed $s --out runs/relax/vjp_cap_s$s --data-dir runs/knapsack_data &
+done; wait
+python relax_agreement.py read --runs runs/relax --data-dir runs/knapsack_data   # paper: 97.2--98.5 and 90.2--91.5
+```
 
 ### Changes to PEAR's released code
 

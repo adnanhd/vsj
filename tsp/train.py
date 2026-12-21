@@ -1,6 +1,6 @@
 """Train one TSP configuration and write its test and validation regret.
 
-usage: python train.py --config CONFIG.json --seed 0 --data DIR --out RUN_DIR [--workers 16]
+usage: python train.py --config CONFIG.json --seed 0 --data DIR --out RUN_DIR [--workers 16] [--keep-epochs 1 50 100]
 CONFIG.json holds the config of a tsp_rows.json entry. A stopped run continues from RUN_DIR/checkpoint.pt."""
 import argparse
 import csv
@@ -106,6 +106,7 @@ def main():
     parser.add_argument("--data", required=True, help="folder 40_countries_from_100 of the Globe TSP data")
     parser.add_argument("--out", required=True)
     parser.add_argument("--workers", type=int, default=1, help="threads that solve the samples of a batch")
+    parser.add_argument("--keep-epochs", type=int, nargs="*", default=[], help="also save the model after these epochs")
     args = parser.parse_args()
     config = json.load(open(args.config))
     settings = {**TRAINING, **config.get("training", {})}
@@ -154,6 +155,8 @@ def main():
         torch.save(dict(model=model.state_dict(), optimizer=optimizer.state_dict(), schedule=schedule.state_dict(),
                         numpy=np.random.get_state(), order=order, epoch=epoch), saved + ".part")
         os.replace(saved + ".part", saved)
+        if epoch in args.keep_epochs:
+            torch.save(model.state_dict(), os.path.join(args.out, f"epoch{epoch:03d}.pt"))
 
     torch.save(model.state_dict(), os.path.join(args.out, "model.pt"))
     with open(os.path.join(args.out, "metrics.csv"), "w", newline="") as stream:
