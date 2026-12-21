@@ -63,7 +63,7 @@ def main():
     pythons.update(dict(item.split("=", 1) for item in args.python))
     data = {"tsp": args.tsp_data, "matching": args.matching_data, "pear": os.path.join(args.out, "data", "pear")}
     env = dict(os.environ, OMP_NUM_THREADS="1", MKL_NUM_THREADS="1", OPENBLAS_NUM_THREADS="1",
-               CUDA_VISIBLE_DEVICES="", PYTHONDONTWRITEBYTECODE="1")
+               CUDA_VISIBLE_DEVICES="", PYTHONDONTWRITEBYTECODE="1", OSQP_ALGEBRA_BACKEND="builtin")
 
     for cell in cells:
         pipe = cell["pipeline"]

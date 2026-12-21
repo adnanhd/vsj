@@ -23,7 +23,10 @@ of a few minutes; `-n` prints the commands without running them. Finished cells 
 summaries.
 
 **Protocol.** One cell at a time on one CPU host, every process on one thread (OpenMP, MKL, OpenBLAS and torch, diffcp's
-batch solves, Gurobi, one solver worker), native and VSJ back to back, their order alternating with the seed. Each of
+batch solves, Gurobi, one solver worker), native and VSJ back to back, their order alternating with the seed. OSQP
+runs its built-in linear algebra (`OSQP_ALGEBRA_BACKEND=builtin`): osqp 1.1 otherwise tries to import its optional CUDA
+and MKL backends at every solver it builds, which on a network or FUSE file system adds about 2 ms to each of the 128
+OSQP solves of a batch and changes no iterate. Each of
 the seeds 0-2 runs 5 warm-up batches and then 40 timed batches; the table reports mean +- sample std over the seeds.
 Native and VSJ of a seed train on the same batches: `batches.csv` holds a CRC32 of every batch's input, and
 `make_table.py` counts the seeds on which the two arms agree.
