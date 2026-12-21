@@ -1,0 +1,7 @@
+[
+ {"table": "14", "row": "22", "name": "Blackbox", "config": {"update": "blackbox"}, "test_regret": "0.0000+-0.0000", "seeds": 5},
+ {"table": "14", "row": "25", "name": "Blackbox + Adaptive VSJ (M = I, adaptive Omega mu = 1e-2)", "config": {"update": "blackbox", "omega": 0.01}, "test_regret": "0.0000+-0.0000", "seeds": 5},
+ {"table": "21", "row": "26", "name": "Blackbox + VSJ (M = I, adaptive Omega mu = 1e-1)", "config": {"update": "blackbox", "omega": 0.1}, "test_regret": null, "seeds": 3},
+ {"table": "21", "row": "1", "name": "SPO+", "config": {"update": "spo"}, "test_regret": null, "seeds": 3},
+ {"table": "21", "row": "9", "name": "SPO+ + VSJ (M = 10 I, adaptive Omega mu = 1e-2)", "config": {"update": "spo", "metric": 10.0, "omega": 0.01}, "test_regret": null, "seeds": 3}
+]
