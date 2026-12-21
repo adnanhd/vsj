@@ -1,4 +1,4 @@
-# Travelling salesman problem (Globe TSP, 40 cities): Tables 3, 4, 11 and 22
+# Travelling salesman problem (Globe TSP, 40 cities): Tables 3, 4, 11, 17 and 22
 
 A convolutional network sees the flags of 40 countries and places each country on the globe; the solver returns the
 shortest tour through the predicted places. Test regret is the length of that tour under the true distances divided by
@@ -22,8 +22,9 @@ pip install -r requirements.txt
 DATA=/path/to/40_countries_from_100
 python run_rows.py --data $DATA --rows B1 B2 B3 B4 B5 R1 R2 R3 R4 R5 -j 4 --workers 8   # Tab. 11
 python run_rows.py --data $DATA --rows I2 U2 Q5 U3 U4 L5 -j 4 --workers 8               # Tab. 3, with rows B1-B5 above
-python run_rows.py --data $DATA --rows 1 4 22 27 -j 4                                   # Tab. 4
+python run_rows.py --data $DATA --rows 1 4 22 27 -j 4                                   # Tab. 4 and 17
 python make_table.py                                                                    # reproduced against the paper
+python seed_outcomes.py                                                                 # Tab. 17
 ```
 
 `--seeds 0` trains one seed, `-j` is the number of runs at a time and `--workers` the number of threads per run. Most of
@@ -36,8 +37,9 @@ stopped run continues from its last epoch.
 python evaluate.py --data $DATA models/I2.pt runs/I2/seed0/model.pt
 ```
 
-`models/` holds the seed-0 predictors of the selected VSJ rows. Test regret recorded by the paper's run and given by
-`evaluate.py` on another machine (the solver stops at a relative gap, so tours of nearly equal length can differ):
+It prints the path, the test regret and the share of test instances decoded to the optimal tour. `models/` holds the
+seed-0 predictors of the selected VSJ rows. Test regret recorded by the paper's run and given by `evaluate.py` on
+another machine (the solver stops at a relative gap, so tours of nearly equal length can differ):
 
 | Model | Row | Paper's run | `evaluate.py` |
 |---|---|---|---|
@@ -78,6 +80,32 @@ Tab. 4, TSP rows:
 |---|---|---|
 | SPO+ | 0.0133 +- 0.0148 (1) | 0.0065 +- 0.0129 (4) |
 | Blackbox | 0.4549 +- 0.9334 (22) | 0.0030 +- 0.0135 (27) |
+
+Tab. 17, the rows of Tab. 4 over seeds 0-19: a run is collapsed when no test instance is decoded to its optimal tour,
+stalled when more than none and fewer than 50% are, and regular when at least 95% are; no run of the paper falls in
+between. `train.py` writes the share of test instances decoded to the optimal tour to the column `optimal` of
+`metrics.csv`, and `seed_outcomes.py` counts the runs of each row (`--runs` prints every run):
+
+| Update | Collapsed | Stalled | Test regret |
+|---|---|---|---|
+| Native Blackbox (22) | 4/20 | 0/20 | 0.4549 +- 0.9334 |
+| Blackbox + VSJ (27) | 0/20 | 1/20 | 0.0030 +- 0.0135 |
+| Native SPO+ (1) | 0/20 | 11/20 | 0.0133 +- 0.0148 |
+| SPO+ + VSJ (4) | 0/20 | 5/20 | 0.0065 +- 0.0129 |
+
+On the test metrics of the paper's 80 runs, laid out as `runs/<row>/seed<n>/metrics.csv`, `python seed_outcomes.py`
+prints:
+
+```
+row  seeds  collapsed  paper      stalled    paper      regret            paper             method
+22   20/20   4/20       4/20       0/20       0/20       0.4549+-0.9334    0.4549+-0.9334    Native Blackbox
+27   20/20   0/20       0/20       1/20       1/20       0.0030+-0.0135    0.0030+-0.0135    Blackbox + VSJ
+1    20/20   0/20       0/20       11/20      11/20      0.0133+-0.0148    0.0133+-0.0148    Native SPO+
+4    20/20   0/20       0/20       5/20       5/20       0.0065+-0.0129    0.0065+-0.0129    SPO+ + VSJ
+```
+
+A `metrics.csv` written without the column `optimal` is evaluated again, without training, by deleting it and running
+`run_rows.py` once more: the run resumes from its checkpoint after the last epoch.
 
 Tab. 22, TSP row: constraint agreement at the Blackbox + VSJ predictor (row 27) after epochs 1, 50 and 100, seeds 0-9.
 `relax_agreement.py` solves the first 100 training instances exactly and as the degree-2 LP with subtour rows added

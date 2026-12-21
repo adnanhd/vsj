@@ -1,4 +1,5 @@
-"""Regret of trained predictors: the exact tour on the predicted distances, against the optimal tour.
+"""Regret of trained predictors: the exact tour on the predicted distances, against the optimal tour; then the share of
+instances whose decoded tour is the optimal tour.
 
     python evaluate.py --data DIR [--split test] MODEL.pt [MODEL.pt ...]
 MODEL.pt is the model.pt of a training run or a file of models/."""
@@ -20,7 +21,8 @@ def main():
         state = torch.load(path, map_location="cpu", weights_only=True)
         model = ConvNet()
         model.load_state_dict({name: value for name, value in state.items() if not name.startswith("q.")})
-        print(f"{path}\t{evaluate(model, data, TRAINING['batch'], TRAINING['decode_seconds']):.6f}", flush=True)
+        regret, optimal = evaluate(model, data, TRAINING["batch"], TRAINING["decode_seconds"])
+        print(f"{path}\t{regret:.6f}\t{optimal:.3f}", flush=True)
 
 
 if __name__ == "__main__":

@@ -1,4 +1,4 @@
-"""Train one TSP configuration and write its test and validation regret.
+"""Train one TSP configuration and write its test and validation regret and share of optimal tours.
 
 usage: python train.py --config CONFIG.json --seed 0 --data DIR --out RUN_DIR [--workers 16] [--keep-epochs 1 50 100]
 CONFIG.json holds the config of a tsp_rows.json entry. A stopped run continues from RUN_DIR/checkpoint.pt."""
@@ -85,10 +85,11 @@ def build_loss(config, k, settings, workers):
 
 
 def evaluate(model, data, batch, seconds):
-    """Mean of (length of the decoded tour / length of the optimal tour - 1) over a split."""
+    """Mean of (length of the decoded tour / length of the optimal tour - 1) over a split, and the share of instances
+    whose decoded tour is the optimal tour."""
     indices, distances, tours, flags = data
     model.eval()
-    regret = []
+    regret, optimal = [], []
     with torch.no_grad():
         for at in range(0, len(indices), batch):
             part = slice(at, at + batch)
@@ -96,7 +97,8 @@ def evaluate(model, data, batch, seconds):
             found = exact_tours(predicted.numpy(), seconds)
             length = lambda tour: (tour * distances[part]).sum((1, 2), dtype=np.float64)
             regret.append(length(found) / length(tours[part]) - 1.0)
-    return float(np.concatenate(regret).mean())
+            optimal.append(np.abs(found - tours[part]).sum((1, 2)) < 0.5)
+    return float(np.concatenate(regret).mean()), float(np.concatenate(optimal).mean())
 
 
 def main():
@@ -161,11 +163,12 @@ def main():
     torch.save(model.state_dict(), os.path.join(args.out, "model.pt"))
     with open(os.path.join(args.out, "metrics.csv"), "w", newline="") as stream:
         writer = csv.writer(stream)
-        writer.writerow(("split", "regret"))
+        writer.writerow(("split", "regret", "optimal"))
         for split in ("val", "test"):
-            regret = evaluate(model, load_split(args.data, split, flags), settings["batch"], settings["decode_seconds"])
-            writer.writerow((split, repr(regret)))
-            print(f"{split} regret {regret:.4f}", flush=True)
+            regret, optimal = evaluate(model, load_split(args.data, split, flags), settings["batch"],
+                                       settings["decode_seconds"])
+            writer.writerow((split, repr(regret), repr(optimal)))
+            print(f"{split} regret {regret:.4f} optimal tours {optimal:.3f}", flush=True)
 
 
 if __name__ == "__main__":
