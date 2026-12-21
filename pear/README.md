@@ -1,4 +1,4 @@
-# PEAR benchmark: Table 5, Fig. 4(a, b) and App. H.2
+# PEAR benchmark: Table 5, Fig. 4 and App. H.2
 
 **Setup.** Follows the PEAR release: Python 3.10, a CUDA GPU, and a Gurobi
 license (PEAR's binary-knapsack oracle and portfolio evaluator use Gurobi).
@@ -82,6 +82,16 @@ solve; its setting was selected on the mean validation regret of seeds 0-4 among
 ARMS="$(for lr in 0.003 0.01 0.03; do for d in 1e-6 0.01; do for z in 1 10; do echo dxpp_lr${lr}_d${d}_z${z}; done; done; done | xargs)" \
   SEEDS="0 1 2 3 4" ./run_ablation.sh
 ```
+
+Fig. 4(c), equal-step diagnostic: after `./run_knapsack.sh`, `python equal_step.py` takes the best-validation models
+of the arms `pear`, `adaptive` and `vjp_cap` on the first 32 test instances of each seed, moves every prediction by one
+PEAR step and by one Adaptive VSJ step of length alpha times its norm, and prints the test regret (%) each leaves,
+mean +- sample std over seeds 0-9. The values plotted in the paper:
+
+| alpha | 0 | 1e-4 | 3e-4 | 1e-3 | 3e-3 | 1e-2 | 3e-2 | 1e-1 |
+|---|---|---|---|---|---|---|---|---|
+| PEAR | 0.4525 | 0.4522 | 0.4523 | 0.4415 | 0.4266 | 0.3932 | 0.3933 | 0.4687 |
+| VSJ | 0.4525 | 0.4522 | 0.4512 | 0.4457 | 0.4301 | 0.3781 | 0.3578 | 0.4050 |
 
 ### Changes to PEAR's released code
 
