@@ -92,12 +92,12 @@ class Regularized(torch.nn.Module):
 class OptNet(torch.nn.Module):
     """qpth on 0.5 x^T Q x + c^T x with the learned Q."""
 
-    def __init__(self, k):
+    def __init__(self, k, device="cpu"):
         super().__init__()
-        A, b = (torch.as_tensor(m) for m in degree_rows(k))
-        eye = torch.eye(A.shape[1], dtype=torch.float64)
+        A, b = (torch.as_tensor(m, device=device) for m in degree_rows(k))
+        eye = torch.eye(A.shape[1], dtype=torch.float64, device=device)
         self.A, self.b, self.G = A, b, torch.cat([eye, -eye])
-        self.h = torch.cat([torch.ones(len(eye), dtype=torch.float64), torch.zeros(len(eye), dtype=torch.float64)])
+        self.h = torch.cat([eye.new_ones(len(eye)), eye.new_zeros(len(eye))])
 
     def forward(self, costs, Q):
         return QPFunction()(Q.expand(len(costs), *Q.shape), costs.double(), self.G, self.h, self.A, self.b).to(costs.dtype)
@@ -203,12 +203,12 @@ class VSJ(torch.nn.Module):
         return SolveEach.apply(costs, Q, self.layers)
 
 
-def explicit_rule(k, config, workers):
+def explicit_rule(k, config, workers, device="cpu"):
     if "vsj" in config:
         return VSJ(k, workers, **config["vsj"])
     if config["native"] == "identity":
         return lambda costs, Q=None: Identity.apply(costs, k)
-    return OptNet(k) if config["native"] == "optnet" else Regularized(config["native"], k)
+    return OptNet(k, device) if config["native"] == "optnet" else Regularized(config["native"], k)
 
 
 # ---- loss-dependent rules ----

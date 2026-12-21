@@ -29,7 +29,10 @@ python seed_outcomes.py                                                         
 
 `--seeds 0` trains one seed, `-j` is the number of runs at a time and `--workers` the number of threads per run. Most of
 the paper's runs took between a few hours and two and a half days per seed; OptNet (B3, R3) takes a week or more. A
-stopped run continues from its last epoch.
+stopped run continues from its last epoch. `--device cuda` trains row B3 on a GPU: the network and OptNet's quadratic
+program run there and the tours are decoded on the CPU. The other rules solve on the CPU and keep the default
+`--device cpu`. qpth factors without pivoting on a GPU, so B3's gradients on the first batch differ from a CPU run
+by 0.75% of their norm.
 
 **Evaluate** a trained predictor, a run's `model.pt` or one of `models/`:
 

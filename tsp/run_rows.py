@@ -22,6 +22,7 @@ def main():
     parser.add_argument("-j", "--jobs", type=int, default=1, help="runs at a time")
     parser.add_argument("--workers", type=int, default=1, help="threads per run")
     parser.add_argument("--keep-epochs", nargs="*", default=[], help="also save the model after these epochs (Table 22)")
+    parser.add_argument("--device", default="cpu", help="cpu, or cuda for the OptNet row B3")
     args = parser.parse_args()
     rows = {row["row"]: row for row in json.load(open(os.path.join(HERE, "tsp_rows.json")))}
     unknown = set(args.rows or []) - set(rows)
@@ -41,6 +42,7 @@ def main():
         with open(os.path.join(out, "run.log"), "a") as log:
             code = subprocess.call([sys.executable, os.path.join(HERE, "train.py"), "--config", config, "--seed", str(seed),
                                     "--data", args.data, "--out", out, "--workers", str(args.workers),
+                                    "--device", args.device,
                                     *(["--keep-epochs", *args.keep_epochs] if args.keep_epochs else [])],
                                    env=env, stdout=log, stderr=subprocess.STDOUT)
         print(f"{row['row']} seed {seed} exit {code}", flush=True)

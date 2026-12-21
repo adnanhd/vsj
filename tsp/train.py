@@ -63,10 +63,10 @@ def hamming(found, true):
     return (found * (1.0 - true) + (1.0 - found) * true).mean(0).sum()
 
 
-def build_loss(config, k, settings, workers):
+def build_loss(config, k, settings, workers, device):
     """loss(model, predicted distances, true distances, true tours) of one configuration."""
     if "vjp" not in config:
-        rule = explicit_rule(k, config, workers)
+        rule = explicit_rule(k, config, workers, device)
         return lambda model, predicted, true, tours: hamming(
             to_matrix(rule(to_edges(predicted), None if model.q is None else model.q()), k), tours)
     projection = Projection(k, config["omega"]) if "omega" in config else None
@@ -84,7 +84,7 @@ def build_loss(config, k, settings, workers):
     return loss
 
 
-def evaluate(model, data, batch, seconds):
+def evaluate(model, data, batch, seconds, device="cpu"):
     """Mean of (length of the decoded tour / length of the optimal tour - 1) over a split, and the share of instances
     whose decoded tour is the optimal tour."""
     indices, distances, tours, flags = data
@@ -93,8 +93,8 @@ def evaluate(model, data, batch, seconds):
     with torch.no_grad():
         for at in range(0, len(indices), batch):
             part = slice(at, at + batch)
-            predicted, _ = predicted_distances(model, torch.from_numpy(flags[indices[part]]))
-            found = exact_tours(predicted.numpy(), seconds)
+            predicted, _ = predicted_distances(model, torch.from_numpy(flags[indices[part]]).to(device))
+            found = exact_tours(predicted.cpu().numpy(), seconds)
             length = lambda tour: (tour * distances[part]).sum((1, 2), dtype=np.float64)
             regret.append(length(found) / length(tours[part]) - 1.0)
             optimal.append(np.abs(found - tours[part]).sum((1, 2)) < 0.5)
@@ -109,6 +109,7 @@ def main():
     parser.add_argument("--out", required=True)
     parser.add_argument("--workers", type=int, default=1, help="threads that solve the samples of a batch")
     parser.add_argument("--keep-epochs", type=int, nargs="*", default=[], help="also save the model after these epochs")
+    parser.add_argument("--device", default="cpu", help="cpu, or cuda for the OptNet row B3")
     args = parser.parse_args()
     config = json.load(open(args.config))
     settings = {**TRAINING, **config.get("training", {})}
@@ -123,11 +124,12 @@ def main():
     model = ConvNet()
     if config.get("native") == "optnet" or "Q" in config.get("vsj", {}).values():
         model.q = LearnedQ(k * (k - 1) // 2)
+    model.to(args.device)
     optimizer = torch.optim.Adam(model.parameters(), lr=settings["lr"], betas=tuple(settings["betas"]), eps=settings["eps"])
     schedule = torch.optim.lr_scheduler.MultiStepLR(optimizer, milestones=list(settings["milestones"]), gamma=0.1)
-    loss_of = build_loss(config, k, settings, args.workers)
+    loss_of = build_loss(config, k, settings, args.workers, args.device)
     order, first = np.arange(len(indices)), 1
-    apart = ~torch.eye(k, dtype=torch.bool)
+    apart = ~torch.eye(k, dtype=torch.bool, device=args.device)
 
     saved = os.path.join(args.out, "checkpoint.pt")
     if os.path.exists(saved):
@@ -144,8 +146,9 @@ def main():
         total = 0.0
         for at in range(0, len(order), settings["batch"]):
             part = order[at:at + settings["batch"]]
-            predicted, points = predicted_distances(model, torch.from_numpy(flags[indices[part]]))
-            loss = loss_of(model, predicted, torch.from_numpy(distances[part]), torch.from_numpy(tours[part]))
+            predicted, points = predicted_distances(model, torch.from_numpy(flags[indices[part]]).to(args.device))
+            loss = loss_of(model, predicted, torch.from_numpy(distances[part]).to(args.device),
+                           torch.from_numpy(tours[part]).to(args.device))
             if settings["repellent_epochs"][0] <= epoch <= settings["repellent_epochs"][1]:
                 loss = loss + settings["repellent"] * torch.exp(-torch.cdist(points, points)[:, apart]).mean()
             optimizer.zero_grad()
@@ -166,7 +169,7 @@ def main():
         writer.writerow(("split", "regret", "optimal"))
         for split in ("val", "test"):
             regret, optimal = evaluate(model, load_split(args.data, split, flags), settings["batch"],
-                                       settings["decode_seconds"])
+                                       settings["decode_seconds"], args.device)
             writer.writerow((split, repr(regret), repr(optimal)))
             print(f"{split} regret {regret:.4f} optimal tours {optimal:.3f}", flush=True)
 
