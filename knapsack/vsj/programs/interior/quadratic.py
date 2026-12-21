@@ -185,17 +185,21 @@ def _solve_kkt_osqp(
         hi.append(np.asarray(b_ub, dtype=np.float64))
     A = sparse.csc_matrix(np.vstack(rows))
     P = sparse.csc_matrix(np.asarray(Q, dtype=np.float64))
-    solver = osqp.OSQP()
-    solver.setup(
-        P=P,
-        q=(sign * np.asarray(c, dtype=np.float64)),
-        A=A,
-        l=np.concatenate(lo),
-        u=np.concatenate(hi),
-        verbose=False,
-        **{**OSQP_SETTINGS, **(settings or {})},
-    )
-    res = solver.solve()
+    q_vec = sign * np.asarray(c, dtype=np.float64)
+    l_vec, u_vec = np.concatenate(lo), np.concatenate(hi)
+    opts = {**OSQP_SETTINGS, **(settings or {})}
+
+    def _run(**extra):
+        solver = osqp.OSQP()
+        solver.setup(
+            P=P, q=q_vec, A=A, l=l_vec, u=u_vec, verbose=False, **{**opts, **extra}
+        )
+        return solver.solve()
+
+    res = _run()
+    if res.info.status_val not in (1, 2):
+        # a solve that stalls under Ruiz scaling is solved again without it; a converging solve is untouched
+        res = _run(scaling=0)
     # status_val 1 = solved, 2 = solved (inaccurate); anything else is a genuine
     # failure (infeasible / unbounded / max-iter) and must not pass silently.
     if res.info.status_val not in (1, 2):
