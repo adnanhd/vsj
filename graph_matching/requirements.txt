@@ -1,0 +1,9 @@
+--find-links https://data.pyg.org/whl/torch-2.4.1+cu121.html
+torch==2.4.1
+torchvision==0.19.1
+torch-geometric==2.6.1
+torch-spline-conv==1.2.2
+numpy==1.26.4
+scipy==1.15.3
+pillow==9.5.0
+setuptools==69.5.1

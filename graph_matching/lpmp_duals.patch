@@ -1,0 +1,123 @@
+diff --git a/src/graph_matching/graph_matching_python_binding.cpp b/src/graph_matching/graph_matching_python_binding.cpp
+index 1b5f3eb..e6ba235 100755
+--- a/src/graph_matching/graph_matching_python_binding.cpp
++++ b/src/graph_matching/graph_matching_python_binding.cpp
+@@ -6,6 +6,9 @@
+ #include <vector>
+ #include <tuple>
+ #include <iostream>
++#include <limits>
++#include <stdexcept>
++#include <string>
+ #include <pybind11/pybind11.h>
+ #include <pybind11/stl.h>
+ #include <pybind11/operators.h>
+@@ -129,6 +132,93 @@ py::array_t<char> get_quadratic_terms_mask(LPMP::graph_matching_input::labeling
+ 
+ 
+ 
++namespace {
++
++// Reparametrized unary costs of an MRF side, one row per node, the last column the non-assignment label.
++template<typename MRF>
++py::array_t<double> unary_costs_of(MRF& mrf)
++{
++    mrf.send_messages_to_unaries();
++    const std::size_t no_rows = mrf.get_number_of_variables();
++    std::size_t no_cols = 0;
++    for(std::size_t i=0; i<no_rows; ++i)
++        no_cols = std::max(no_cols, mrf.get_unary_factor(i)->get_factor()->size());
++    py::array_t<double> out({no_rows, no_cols});
++    auto w = out.mutable_unchecked<2>();
++    for(std::size_t i=0; i<no_rows; ++i) {
++        const auto* f = mrf.get_unary_factor(i)->get_factor();
++        for(std::size_t j=0; j<no_cols; ++j)
++            w(i, j) = j < f->size() ? (*f)[j] : std::numeric_limits<double>::infinity();
++    }
++    return out;
++}
++
++// Node potentials of the assignment's min cost flow: left nodes, right nodes, then the two terminals.
++template<typename SOLVER>
++std::vector<double> mcf_potentials(SOLVER& s)
++{
++    auto& c = s.GetProblemConstructor();
++    std::vector<double> out;
++    if(!c.mcf_) return out;
++    out.reserve(c.mcf_->no_nodes());
++    for(std::size_t i=0; i<c.mcf_->no_nodes(); ++i)
++        out.push_back(c.mcf_->potential(i));
++    return out;
++}
++
++// Lower bound of every factor, in storage order.
++template<typename SOLVER>
++std::vector<double> factor_lower_bounds(SOLVER& s)
++{
++    auto& lp = s.GetLP();
++    std::vector<double> out;
++    out.reserve(lp.number_of_factors());
++    for(std::size_t i=0; i<lp.number_of_factors(); ++i)
++        out.push_back(lp.get_factor(i)->LowerBound());
++    return out;
++}
++
++// One row per pairwise factor of the left MRF: node i, node j, then its reparametrized costs row-major.
++template<typename SOLVER>
++py::array_t<double> reparametrized_pairwise_costs(SOLVER& s)
++{
++    auto& mrf = s.GetProblemConstructor().left_mrf;
++    mrf.send_messages_to_unaries();
++    const std::size_t no_factors = mrf.get_number_of_pairwise_factors();
++    std::size_t width = 0;
++    for(std::size_t p=0; p<no_factors; ++p) {
++        const auto* f = mrf.get_pairwise_factor(p)->get_factor();
++        width = std::max(width, f->dim1() * f->dim2());
++    }
++    py::array_t<double> out({no_factors, width + 2});
++    auto w = out.mutable_unchecked<2>();
++    for(std::size_t p=0; p<no_factors; ++p) {
++        const auto [i, j] = mrf.get_pairwise_variables(p);
++        const auto* f = mrf.get_pairwise_factor(p)->get_factor();
++        w(p, 0) = double(i);
++        w(p, 1) = double(j);
++        std::size_t k = 2;
++        for(std::size_t a=0; a<f->dim1(); ++a)
++            for(std::size_t b=0; b<f->dim2(); ++b)
++                w(p, k++) = (*f)(a, b);
++        for(; k<width+2; ++k)
++            w(p, k) = std::numeric_limits<double>::infinity();
++    }
++    return out;
++}
++
++// Reparametrized unary costs of the left (|V_1|, |V_2| + 1) or right (|V_2|, |V_1| + 1) side.
++template<typename SOLVER>
++py::array_t<double> reparametrized_unary_costs(SOLVER& s, const std::string& side)
++{
++    auto& c = s.GetProblemConstructor();
++    if(side == "left")  return unary_costs_of(c.left_mrf);
++    if(side == "right") return unary_costs_of(c.right_mrf);
++    throw std::invalid_argument("side: left or right, got " + side);
++}
++
++}  // namespace
++
+ PYBIND11_MODULE(graph_matching_py, m) {
+     m.doc() = "python binding for LPMP graph matching";
+ 
+@@ -192,7 +282,13 @@ PYBIND11_MODULE(graph_matching_py, m) {
+         .def("construct", [](gm_mp_solver& s, const LPMP::graph_matching_input& input){ return s.GetProblemConstructor().construct(input); })
+         .def("solve", &gm_mp_solver::Solve)
+         .def("export", [](gm_mp_solver& s){ return s.GetProblemConstructor().export_graph_matching_input(); })
+-        .def("result", [](gm_mp_solver& s){ return s.GetProblemConstructor().best_labeling(); });
++        .def("result", [](gm_mp_solver& s){ return s.GetProblemConstructor().best_labeling(); })
++        .def("lower_bound", [](gm_mp_solver& s){ return s.lower_bound(); })
++        .def("reparametrized_unary_costs", [](gm_mp_solver& s, const std::string& side){ return reparametrized_unary_costs(s, side); }, py::arg("side") = "left")
++        .def("reparametrized_pairwise_costs", [](gm_mp_solver& s){ return reparametrized_pairwise_costs(s); })
++        .def("factor_lower_bounds", [](gm_mp_solver& s){ return factor_lower_bounds(s); })
++        .def("lp_constant", [](gm_mp_solver& s){ return s.GetLP().get_constant(); })
++        .def("mcf_potentials", [](gm_mp_solver& s){ return mcf_potentials(s); });
+ 
+     using gm_mp_q_solver = LPMP::ProblemConstructorRoundingSolver<LPMP::Solver<LPMP::LP<LPMP::FMC_MP_Q>,LPMP::StandardVisitor>>; 
+     py::class_<gm_mp_q_solver>(m, "graph_matching_message_passing_interquadratic_message_solver")
