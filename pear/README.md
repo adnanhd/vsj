@@ -66,7 +66,7 @@ Fig. 4(a, b), binary knapsack, test regret (%) over seeds 0-9:
 | Arm of `run_ablation.sh` | Backward | Test regret |
 |---|---|---|
 | `adaptive` | Adaptive VSJ, mu = 0.01 | 0.3834 +- 0.0284 |
-| `dxpp` | dXPP, learning rate 0.01, delta = 0.01, zeta = 10 | 0.4587 +- 0.0346 |
+| `dxpp` | dXPP, learning rate 0.01, delta = 0.01, zeta = 1 | 0.4587 +- 0.0346 |
 | `strict` of `run_knapsack.sh` | Strict VSJ | 1.9721 +- 1.2525 |
 | `shuffled` | adaptive weights permuted among the rows of each constraint type | 2.4204 +- 0.2947 |
 | `zero` | no correction | 3.1431 +- 0.8913 |
@@ -81,7 +81,13 @@ solve; its setting was selected on the mean validation regret of seeds 0-4 among
 ```bash
 ARMS="$(for lr in 0.003 0.01 0.03; do for d in 1e-6 0.01; do for z in 1 10; do echo dxpp_lr${lr}_d${d}_z${z}; done; done; done | xargs)" \
   SEEDS="0 1 2 3 4" ./run_ablation.sh
+python ablation_table.py   # the last line names the setting with the lowest mean validation regret
 ```
+
+Run without the time cap on one CPU thread, the grid selects learning rate 0.01, delta = 0.01, zeta = 1 (mean
+validation regret 0.4633 over seeds 0-4); its test regret over seeds 0-9 is 0.4505 +- 0.0653 without the cap and
+0.4923 +- 0.1345 with the 600 s cap on a loaded host. The paper states zeta = 10 (App. G), which gives 1.2490 +- 0.7760
+here. The 600 s cap of `run_ablation.sh` makes dXPP's result depend on the speed of the host.
 
 Fig. 4(c), equal-step diagnostic: after `./run_knapsack.sh`, `python equal_step.py` takes the best-validation models
 of the arms `pear`, `adaptive` and `vjp_cap` on the first 32 test instances of each seed, moves every prediction by one

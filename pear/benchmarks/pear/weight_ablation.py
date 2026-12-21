@@ -36,7 +36,7 @@ PERMUTATION_BASE = 20260922
 class WeightArm(Arm):
     weight_mode: str = "adaptive"
     permutation_seed: int | None = None
-    dxpp_zeta: float = 10.0
+    dxpp_zeta: float = 1.0
     dxpp_delta: float = 0.01
 
 
@@ -229,7 +229,7 @@ def main():
                         help="capacity mu = scale * mu; default 10 (capacity temperature .1 at mu .01)")
     parser.add_argument("--permutation-base", type=int, default=PERMUTATION_BASE,
                         help="shuffled arm: map seed = base + 1000 * seed")
-    parser.add_argument("--dxpp-zeta", type=float, help="dXPP's penalty factor zeta; default 10")
+    parser.add_argument("--dxpp-zeta", type=float, help="dXPP's penalty factor zeta; default 1")
     parser.add_argument("--dxpp-delta", type=float, help="dXPP's smoothing delta; default 0.01")
     parser.add_argument("--lr", type=float, help="learning rate; default the arm's")
     parser.add_argument("--validation-only", action="store_true", help="do not score the test split")

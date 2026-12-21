@@ -33,6 +33,12 @@ def main():
         validation = summary([float(r["best_validation_regret_percent"]) for r in rows])
         test = summary([float(r["test_regret_percent"]) for r in rows if r.get("test_regret_percent")])
         print(f"{arm:<26}{len(rows):<7}{validation:<18}{test:<18}{PAPER.get(arm, '-')}")
+    grid = {arm: statistics.mean(float(r["best_validation_regret_percent"]) for r in rows if int(r["seed"]) < 5)
+            for arm, rows in runs.items() if re.fullmatch(r"dxpp_lr.+_d.+_z.+", arm)
+            and {int(r["seed"]) for r in rows} >= set(range(5))}
+    if grid:  # the dXPP setting with the lowest mean validation regret over seeds 0-4
+        best = min(grid, key=grid.get)
+        print(f"selected dXPP setting: {best} (mean validation regret {grid[best]:.4f} over seeds 0-4)")
 
 
 if __name__ == "__main__":
