@@ -92,10 +92,11 @@ python ablation_table.py   # the last line names the setting with the lowest mea
 ```
 
 Run without the time cap on one CPU thread, the grid selects learning rate 0.01, delta = 0.01, zeta = 1 (mean
-validation regret 0.4633 over seeds 0-4), the setting of the arm `dxpp`. The 600 s cap of `run_ablation.sh` makes
-dXPP's result depend on the speed of the host: the table's value comes from the CPUs of an H100 node, where four of
-ten seeds reach the cap; on a loaded host the same setting gave 0.4923 +- 0.1345, and without the cap
-0.4505 +- 0.0653. At zeta = 10 it gives 1.2490 +- 0.7760.
+validation regret 0.4633 over seeds 0-4), the setting of the arm `dxpp`. `run_ablation.sh` trains `dxpp` on the CPU,
+one thread per run, since dXPP's layer returns CPU tensors. The 600 s cap of `run_ablation.sh` makes dXPP's result
+depend on the speed of the host: the table's value comes from the CPUs of an H100 node, where four of ten seeds reach
+the cap; on a loaded host the same setting gave 0.4923 +- 0.1345, and without the cap 0.4505 +- 0.0653. At zeta = 10
+it gives 1.2490 +- 0.7760.
 
 Fig. 4(c), equal-step diagnostic: after `./run_knapsack.sh`, `python equal_step.py` takes the best-validation models
 of the arms `pear`, `adaptive` and `vjp_cap` on the first 32 test instances of each seed, moves every prediction by one
