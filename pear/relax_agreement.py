@@ -23,7 +23,7 @@ HERE = Path(__file__).resolve().parent
 UPSTREAM = HERE / "benchmarks" / "pear" / "upstream"
 N = 100  # training instances kept
 CURVATURE = 0.1
-PAPER = {"osqp_smoothed": ((97.2, 98.5), (90.2, 91.5))}  # precision and recall ranges (%) printed in Table 22
+PAPER = {"osqp_smoothed": ((97.1, 98.6), (90.2, 91.7))}  # precision and recall ranges (%) printed in Table 22
 
 
 def train(rest):

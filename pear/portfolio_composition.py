@@ -34,21 +34,21 @@ WINDOWS, ASSETS, RISK_AVERSION, RIDGE = 32, 89, 2.0, 1e-8
 OSQP_STATUS = {1: "solved", 2: "solved inaccurate", 7: "iteration limit"}
 # Table 10: key, label, then (mean, sd, power of ten) on the PEAR and on the Adaptive VSJ-PEAR checkpoints.
 PAPER = (
-    ("norm", "||g||", ("1.679", "0.250", 0), ("1.156", "0.303", 0)),
-    ("res_p", "||F_P g||", ("4.55", "0.68", -5), ("4.69", "0.38", -5)),
-    ("res_v", "||F_V g||", ("0.217", "0.151", 0), ("0.0498", "0.0868", 0)),
-    ("r_eq", "budget residual 100 r_eq", ("2.85", "0.53", 0), ("2.92", "0.48", 0)),
-    ("r_p", "PEAR-bound residual 100 r_P", ("43.90", "4.42", 0), ("45.36", "5.74", 0)),
-    ("r_v", "VSJ-bound residual 100 r_V", ("46.99", "3.82", 0), ("46.07", "5.31", 0)),
-    ("total", "total ||(A-I) g||", ("0.1528", "0.0708", 0), ("0.0444", "0.0688", 0)),
-    ("geometry", "geometry ||(A-I) g_0||", ("0.1528", "0.0708", 0), ("0.0444", "0.0688", 0)),
-    ("ridge", "ridge ||(A-I)(g_eps-g_0)||", ("3.80", "0.85", -9), ("4.00", "0.37", -9)),
-    ("finite", "finite arithmetic ||(A-I)(g-g_eps)||", ("4.02", "0.71", -5), ("4.11", "0.30", -5)),
-    ("p_adaptive", "PEAR rows, adaptive (%)", ("46.80", "3.27", 0), ("48.15", "6.73", 0)),
-    ("p_strict", "PEAR rows, strict (%)", ("55.00", "1.71", 0), ("56.88", "8.67", 0)),
-    ("v_adaptive", "VSJ rows, adaptive (%)", ("49.04", "2.58", 0), ("48.79", "6.39", 0)),
-    ("v_strict", "VSJ rows, strict (%)", ("59.19", "2.47", 0), ("57.92", "7.94", 0)),
-    ("gap", "strict-adaptive gap, VSJ rows (%)", ("17.95", "2.89", 0), ("17.71", "4.22", 0)),
+    ("norm", "||g||", ("1.387", "0.441", 0), ("1.325", "0.206", 0)),
+    ("res_p", "||F_P g||", ("4.69", "0.28", -5), ("4.69", "0.13", -5)),
+    ("res_v", "||F_V g||", ("0.081", "0.106", 0), ("0.0588", "0.0810", 0)),
+    ("r_eq", "budget residual 100 r_eq", ("2.74", "0.32", 0), ("3.43", "0.60", 0)),
+    ("r_p", "PEAR-bound residual 100 r_P", ("44.41", "4.99", 0), ("44.61", "7.41", 0)),
+    ("r_v", "VSJ-bound residual 100 r_V", ("46.13", "4.48", 0), ("45.56", "7.00", 0)),
+    ("total", "total ||(A-I) g||", ("0.0806", "0.1020", 0), ("0.0237", "0.0528", 0)),
+    ("geometry", "geometry ||(A-I) g_0||", ("0.0805", "0.1020", 0), ("0.0236", "0.0528", 0)),
+    ("ridge", "ridge ||(A-I)(g_eps-g_0)||", ("3.91", "0.39", -9), ("3.95", "0.34", -9)),
+    ("finite", "finite arithmetic ||(A-I)(g-g_eps)||", ("4.10", "0.17", -5), ("4.05", "0.24", -5)),
+    ("p_adaptive", "PEAR rows, adaptive (%)", ("48.10", "5.26", 0), ("48.61", "8.33", 0)),
+    ("p_strict", "PEAR rows, strict (%)", ("56.88", "6.78", 0), ("59.38", "10.60", 0)),
+    ("v_adaptive", "VSJ rows, adaptive (%)", ("49.32", "5.10", 0), ("48.99", "7.59", 0)),
+    ("v_strict", "VSJ rows, strict (%)", ("59.18", "5.66", 0), ("60.70", "10.38", 0)),
+    ("gap", "strict-adaptive gap, VSJ rows (%)", ("17.84", "2.62", 0), ("20.10", "4.56", 0)),
 )
 
 
@@ -224,19 +224,19 @@ def main():
     every = states["pear"] + states["vjp"]
     counts = Counter(OSQP_STATUS.get(r["status"], str(r["status"])) for r in every)
     print("  OSQP status: " + ", ".join(f"{k} {v}" for k, v in counts.most_common())
-          + " [iteration limit 318, solved inaccurate 1, solved 1]")
+          + " [iteration limit 315, solved inaccurate 5]")
     differ = [sum(r["rows_differ"] for r in states[name]) for name in ARMS]
     print(f"  states whose PEAR and VSJ rows differ: {sum(differ)} (pear {differ[0]}, vjp {differ[1]}), "
-          f"one extra VSJ bound in {sum(r['rows_differ'] and r['one_extra_vsj'] for r in every)} [16 (12, 4), all]")
+          f"one extra VSJ bound in {sum(r['rows_differ'] and r['one_extra_vsj'] for r in every)} [9 (7, 2), all]")
     print(f"  PEAR bounds without a positive dual: {sum(r['pear_unpriced'] for r in every)}")
     empty = [r for r in every if r["empty_kernel"]]
     if empty:
-        print(f"  states with ker F_P = 0: {len(empty)} [179], mean ||g|| there "
-              f"{np.mean([r['norm'] for r in empty]):.3g} [5.31e-05], mean VSJ-rows adaptive correction there "
-              f"{np.mean([r['v_adaptive'] for r in empty]):.1f}% [84.9%]")
-    print(f"  max ||A g - independent A g|| / ||g||: {max(r['independent'] for r in every):.2g} [1e-14]")
+        print(f"  states with ker F_P = 0: {len(empty)} [186], mean ||g|| there "
+              f"{np.mean([r['norm'] for r in empty]):.3g} [5.51e-05], mean VSJ-rows adaptive correction there "
+              f"{np.mean([r['v_adaptive'] for r in empty]):.1f}% [83.2%]")
+    print(f"  max ||A g - independent A g|| / ||g||: {max(r['independent'] for r in every):.2g} [1.3e-14]")
     print(f"  max ||float32 cast of A g - A g|| / ||g||, as training applies it: "
-          f"{max(r['cast'] for r in every):.3g} [4.45e-08]")
+          f"{max(r['cast'] for r in every):.3g} [4.78e-08]")
 
 
 if __name__ == "__main__":

@@ -83,13 +83,13 @@ Test regret, mean +- sample standard deviation; lower is better. Native is the e
 | Fractional knapsack | Log-barrier KKT prior | 0.0501 +- 0.0040 | 0.0493 +- 0.0033 | 5 |
 | Fractional knapsack | SPO+ | 0.0732 +- 0.0453 | 0.0491 +- 0.0035 | 5 |
 | Fractional knapsack | Blackbox | 0.0496 +- 0.0031 | 0.0497 +- 0.0030 | 5 |
-| Binary knapsack (%) | PEAR | 0.4436 +- 0.0466 | 0.3766 +- 0.0293 | 10 |
-| Binary knapsack (%) | dXPP | 0.4587 +- 0.0346 | 0.3834 +- 0.0284 | 10 |
-| Time-series portfolio (%) | PEAR | 84.86 +- 5.89 | 81.25 +- 3.31 | 10 |
+| Binary knapsack (%) | PEAR | 0.4416 +- 0.0446 | 0.3764 +- 0.0295 | 10 |
+| Binary knapsack (%) | dXPP | 0.4144 +- 0.0210 | 0.3859 +- 0.0352 | 10 |
+| Time-series portfolio (%) | PEAR | 83.42 +- 5.13 | 81.05 +- 5.32 | 10 |
 
 The VSJ entry is the configuration selected on validation data in the first twelve rows, Adaptive VSJ in the dXPP row
 (Fig. 4(a)), and the configuration with the lowest mean test regret of Table 5 in the PEAR rows (Adaptive VSJ-PEAR and
-Strict VSJ).
+Adaptive VSJ).
 
 ## Citation
 

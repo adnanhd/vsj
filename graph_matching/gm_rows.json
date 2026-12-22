@@ -1,5 +1,5 @@
 [
- {"table": "15", "row": "H", "name": "Blackbox, Hamming loss", "config": {"loss": "hamming", "vsj_mu": null}, "accuracy": "64.59+-0.27", "f1": "62.21+-0.24", "seeds": [123, 124, 125]},
- {"table": "15", "row": "S", "name": "Blackbox, squared loss", "config": {"loss": "squared", "vsj_mu": null}, "accuracy": "65.21+-0.30", "f1": "62.04+-0.44", "seeds": [123, 124, 125]},
- {"table": "15", "row": "V", "name": "Blackbox + Adaptive VSJ, squared loss", "config": {"loss": "squared", "vsj_mu": 100.0}, "accuracy": "65.65+-0.33", "f1": "62.56+-0.40", "seeds": [123, 124, 125]}
+ {"table": "15", "row": "H", "name": "Blackbox, Hamming loss", "config": {"loss": "hamming", "vsj_mu": null}, "accuracy": "64.90+-0.47", "f1": "62.45+-0.37", "seeds": [123, 124, 125]},
+ {"table": "15", "row": "S", "name": "Blackbox, squared loss", "config": {"loss": "squared", "vsj_mu": null}, "accuracy": "65.31+-0.68", "f1": "62.17+-0.70", "seeds": [123, 124, 125]},
+ {"table": "15", "row": "V", "name": "Blackbox + Adaptive VSJ, squared loss", "config": {"loss": "squared", "vsj_mu": 100.0}, "accuracy": "65.06+-0.50", "f1": "62.00+-0.48", "seeds": [123, 124, 125]}
 ]

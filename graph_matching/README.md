@@ -74,9 +74,9 @@ over the pairs of a class; both are averaged over the 20 classes. `gm_rows.json`
 
 | Row | Method | Loss | Accuracy | F1 |
 |---|---|---|---|---|
-| H | Blackbox | Hamming | 64.59 +- 0.27 | 62.21 +- 0.24 |
-| S | Blackbox | Squared | 65.21 +- 0.30 | 62.04 +- 0.44 |
-| V | Blackbox + Adaptive VSJ | Squared | 65.65 +- 0.33 | 62.56 +- 0.40 |
+| H | Blackbox | Hamming | 64.90 +- 0.47 | 62.45 +- 0.37 |
+| S | Blackbox | Squared | 65.31 +- 0.68 | 62.17 +- 0.70 |
+| V | Blackbox + Adaptive VSJ | Squared | 65.06 +- 0.50 | 62.00 +- 0.48 |
 
 Row V corrects the update on the lifted program of the paper's squared-loss runs, with one pairwise block per directed
 edge of the first graph, and solves the Schur system of the correction by conjugate gradients to an absolute residual
