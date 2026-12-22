@@ -107,10 +107,18 @@ mean +- sample std over seeds 0-9. The values plotted in the paper:
 | PEAR | 0.4291 | 0.4285 | 0.4272 | 0.4133 | 0.3977 | 0.3703 | 0.3853 | 0.4446 |
 | VSJ | 0.4291 | 0.4280 | 0.4266 | 0.4116 | 0.3923 | 0.3520 | 0.3343 | 0.3990 |
 
+`plot_fig4.py` draws the three panels of Fig. 4 from the test regret of each arm and seed and from the output of
+`equal_step.py`:
+
+```bash
+python plot_fig4.py records.tsv equal_step.tsv figures   # records.tsv: arm TAB seed TAB test regret (%) per line
+```
+
 Fig. 5, prediction error versus decision quality: after `./run_knapsack.sh`, `python prediction_decision.py` takes the
 best-validation models of the arms `mse` and `adaptive` of seeds 0-9, predicts the 500 validation instances and prints,
 per seed and as the mean over seeds, the mean squared error of the predicted costs (over all 500 x 100 costs) and the
-validation regret (%) of their exact 0/1 optima (Gurobi, zero MIP gap), next to the values drawn in the paper:
+validation regret (%) of their exact 0/1 optima (Gurobi, zero MIP gap), next to the values drawn in the paper;
+`python plot_fig5.py fig5.tsv knapsack_mse_vsj.pdf` draws the figure from that output:
 
 | Seed | MSE: error | MSE: regret | Adaptive VSJ: error | Adaptive VSJ: regret |
 |---|---|---|---|---|
