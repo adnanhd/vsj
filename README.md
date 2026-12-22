@@ -103,6 +103,11 @@ Strict VSJ).
 }
 ```
 
+## License
+
+The code of this repository is released under the MIT license (`LICENSE`). The third-party code below keeps its
+own license.
+
 ## Third-party code
 
 - `knapsack/Knapsack/` and `operators/intopt/` are code of the
