@@ -13,6 +13,10 @@ the constraints. Established backward rules are particular choices; others can b
 | [`tsp/`](tsp/README.md) | Travelling salesman problem, 40 cities | Tables 3, 4 and 11 | CPU, Gurobi license |
 | [`knapsack/`](knapsack/README.md) | Fractional knapsack of the PredOpt benchmark, 48 items | Tables 2, 3 and 4 | CPU |
 | [`pear/`](pear/README.md) | Binary knapsack and time-series portfolio in PEAR's pipeline; constraint weights and dXPP | Table 5, Fig. 4(a, b), App. H.2 | CUDA GPU, Gurobi license |
+| [`portfolio/`](portfolio/README.md) | Synthetic portfolio of the PredOpt benchmark, degree 16, noise 2 | Tables 3 and 4 | CPU, Gurobi license |
+| [`matching/`](matching/README.md) | Perfect matching on 4x4 boards of MNIST digits | Table 14 | CPU |
+| [`graph_matching/`](graph_matching/README.md) | Keypoint matching on Pascal VOC-U | Table 15 | CUDA GPU |
+| [`runtime/`](runtime/README.md) | Time and memory of a training batch, native rules against VSJ | Table 21 | CPU, Linux, Gurobi license |
 
 ## Requirements
 
@@ -23,11 +27,17 @@ cd operators && python3.12 -m venv .venv && . .venv/bin/activate && pip install 
 cd tsp       && python3.12 -m venv .venv && . .venv/bin/activate && pip install -r requirements.txt
 cd knapsack  && python3.10 -m venv .venv && . .venv/bin/activate && pip install -r requirements.txt
 cd pear      && python3.10 -m venv .venv && . .venv/bin/activate && pip install -r benchmarks/pear/requirements.txt
+cd portfolio && python3.10 -m venv .venv && . .venv/bin/activate && pip install -r requirements.txt
+cd matching  && python3.12 -m venv .venv && . .venv/bin/activate && pip install -r requirements.txt
+cd graph_matching && python3.10 -m venv .venv && . .venv/bin/activate && pip install -r requirements.txt
 ```
 
-`tsp/` and `pear/` need a Gurobi license (free for academic use), and the runs of `pear/` on the GPU a CUDA build of
-torch. The TSP data is a separate download, see [`tsp/README.md`](tsp/README.md); the other data is in the repository
-or generated on first use.
+`graph_matching/` also builds the LPMP solver from source, see [`graph_matching/README.md`](graph_matching/README.md).
+`runtime/` uses the environments of `knapsack/`, `pear/`, `tsp/` and `matching/`.
+
+`tsp/`, `pear/`, `portfolio/` and `runtime/` need a Gurobi license (free for academic use), and the runs of `pear/` on
+the GPU a CUDA build of torch. The TSP data, Pascal VOC and the MNIST files are separate downloads, see the README of
+`tsp/`, `graph_matching/` and `matching/`; the other data is in the repository or generated on first use.
 
 ## Training
 
@@ -44,6 +54,18 @@ cd pear
 ./run_knapsack.sh                                               # Table 5, binary knapsack; App. H.2
 ./run_portfolio.sh                                              # Table 5, time-series portfolio
 ./run_ablation.sh                                               # Fig. 4(a, b): constraint weights, dXPP, mu
+
+cd portfolio
+python run_rows.py -j 8                                         # Tables 3 and 4
+
+cd matching
+python run_rows.py --data $DATA --rows 22 25 -j 2 --threads 4   # Table 14
+
+cd graph_matching
+python run_rows.py --data $DATA -j 3 --gpus 0 1 2               # Table 15
+
+cd runtime
+python run_cells.py --tsp-data $TSP_DATA --matching-data $MATCHING_DATA   # Table 21
 ```
 
 The README of each folder lists the command for every table row.
@@ -56,6 +78,10 @@ cd tsp       && python evaluate.py --data $DATA MODEL.pt         # test regret o
 cd tsp       && python make_table.py                            # trained rows against the paper
 cd knapsack  && python make_table.py
 cd pear      && python ablation_table.py
+cd portfolio && python make_table.py
+cd matching  && python make_table.py
+cd graph_matching && python make_table.py
+cd runtime   && python make_table.py
 ```
 
 The scripts of `pear/` score the validation-selected model of each run on the test split once.
@@ -110,10 +136,18 @@ own license.
 
 ## Third-party code
 
-- `knapsack/Knapsack/` and `operators/intopt/` are code of the
-  [PredOpt benchmark](https://github.com/PredOpt/predopt-benchmarks) (MIT, `knapsack/LICENSE`, `operators/intopt/LICENSE`).
+- `knapsack/Knapsack/`, `operators/intopt/`, `portfolio/Portfolio/` and its data are of the
+  [PredOpt benchmark](https://github.com/PredOpt/predopt-benchmarks) (MIT, `knapsack/LICENSE`,
+  `operators/intopt/LICENSE`, `portfolio/LICENSE`).
 - `pear/benchmarks/pear/upstream/` is PEAR's released code at commit `bb00e7b` (MIT,
   `pear/benchmarks/pear/upstream/LICENSE`); `pear/benchmarks/pear/provenance.json` names the archive and its sha256.
 - `pear/run_ablation.sh` downloads [dXPP](https://github.com/mmmmmmlinghu/dXPP) at commit `9300295` (MIT).
-- `tsp/gurobi_tsp.py` follows the solver of
-  [blackbox-backprop](https://github.com/martius-lab/blackbox-backprop) (MIT, `tsp/LICENSE.blackbox-backprop`).
+- `tsp/gurobi_tsp.py` and the Blackbox rule of `matching/rules.py` follow the solver of
+  [blackbox-backprop](https://github.com/martius-lab/blackbox-backprop) (MIT, `tsp/LICENSE.blackbox-backprop`,
+  `matching/LICENSE.blackbox-backprop`).
+- `portfolio/effect_by_residual/vendor/neurips_intopt/` is code of
+  [NeurIPSIntopt](https://github.com/JayMan91/NeurIPSIntopt) (MIT, `LICENSE` in that folder); `perturbations.py` and
+  `fenchel_young.py` in `portfolio/Portfolio/DPO/` are under the Apache License 2.0.
+- `graph_matching/` holds no code of [BB-GM](https://github.com/martius-lab/blackbox-deep-graph-matching) or
+  [LPMP](https://github.com/LPMP/LPMP), which carry no license; its README
+  downloads and builds LPMP at commit `3bd1f27`.
