@@ -13,7 +13,8 @@ import torch
 import torch.nn.functional as F
 
 from gurobi_tsp import exact_tours
-from rules import Blackbox, LearnedQ, Project, Projection, SPOPlus, explicit_rule, to_edges, to_matrix
+from rules import (Blackbox, LearnedQ, ProjectMatrix, SPOPlus, explicit_rule, learned_solver, learns_q, projection,
+                   to_edges, to_matrix)
 
 TRAINING = dict(epochs=100, batch=50, lr=5e-5, betas=(0.5, 0.999), eps=1e-3, milestones=(80, 90), blackbox_lambda=20.0,
                 repellent=20.0, repellent_epochs=(15, 30), decode_seconds=60.0)
@@ -70,16 +71,23 @@ def build_loss(config, k, settings, workers, device):
         rule = explicit_rule(k, config, workers, device)
         return lambda model, predicted, true, tours: hamming(
             to_matrix(rule(to_edges(predicted), None if model.q is None else model.q()), k), tours)
-    projection = Projection(k, config["omega"]) if "omega" in config else None
+    correction, learned, solve = projection(k, config), None, exact_tours
+    if config.get("forward") == "Q":
+        learned, solve = learned_solver(k, workers)
 
     def loss(model, predicted, true, tours):
-        decision = {}
-        costs = predicted if projection is None else Project.apply(predicted, projection, decision)
+        decision, Q = {}, None
+        if learned:
+            Q = model.q()
+            learned.set_q(Q)
+        costs = predicted if correction is None else ProjectMatrix.apply(predicted, Q, correction, decision)
         if config["vjp"] == "spo":
-            decision["tours"] = torch.as_tensor(exact_tours(predicted.detach().numpy()), dtype=predicted.dtype)
-            return SPOPlus.apply(costs, true, tours).mean()
-        decision["tours"] = found = Blackbox.apply(costs, settings["blackbox_lambda"])
-        decision["tours"] = found.detach()
+            if correction:
+                decision["y"] = to_edges(torch.as_tensor(solve(predicted.detach().numpy()), dtype=predicted.dtype))
+            return SPOPlus.apply(costs, true, tours, solve).mean()
+        precise = costs.double() if learned else costs
+        found = Blackbox.apply(precise, settings["blackbox_lambda"], solve).to(costs.dtype)
+        decision["y"] = to_edges(found.detach())
         return hamming(found, tours)
 
     return loss
@@ -123,7 +131,7 @@ def main():
     indices, distances, tours, _ = load_split(args.data, "train", flags)
     k = indices.shape[1]
     model = ConvNet()
-    if config.get("native") == "optnet" or "Q" in config.get("vsj", {}).values():
+    if learns_q(config):
         model.q = LearnedQ(k * (k - 1) // 2)
     model.to(args.device)
     optimizer = torch.optim.Adam(model.parameters(), lr=settings["lr"], betas=tuple(settings["betas"]), eps=settings["eps"])

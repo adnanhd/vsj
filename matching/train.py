@@ -13,7 +13,8 @@ import torch
 import torch.nn.functional as F
 
 from grid_matching import edge_costs, perfect_matchings
-from rules import Blackbox, LearnedQ, Project, Projection, SPOPlus, explicit_rule, learns_q
+from rules import (Blackbox, LearnedForward, LearnedQ, Project, SPOPlus, explicit_rule, independent_rows, learns_q,
+                   projection)
 
 TRAINING = dict(epochs=30, batch=70, lr=1e-3, milestones=(10, 20), channels=20, blackbox_lambda=10.0, train_size=None)
 CELL = 22  # pixels per side of a cell
@@ -87,16 +88,23 @@ def build_loss(config, k, settings, model):
     if "native" in config or "vsj" in config:
         rule = explicit_rule(k, config)
         return lambda costs, digits, matchings: hamming(rule(costs, model.q() if learns_q(config) else None), matchings)
-    projection = Projection(k, config["omega"], config.get("metric", 1.0)) if "omega" in config else None
+    correction, learned, solve = projection(k, config), None, lambda costs: perfect_matchings(costs, k)
+    if config.get("forward") == "Q":
+        learned = solve = LearnedForward(independent_rows(k))
 
     def loss(costs, digits, matchings):
-        decision = {}
-        corrected = costs if projection is None else Project.apply(costs, projection, decision)
+        decision, Q = {}, None
+        if learned:
+            Q = model.q()
+            learned.set_q(Q)
+        corrected = costs if correction is None else Project.apply(costs, Q, correction, decision)
         if config["update"] == "spo":
-            decision["matchings"] = torch.from_numpy(perfect_matchings(costs.detach().numpy(), k))
-            return SPOPlus.apply(corrected, edge_costs(digits), matchings, k).mean()
-        found = Blackbox.apply(corrected, settings["blackbox_lambda"], k)
-        decision["matchings"] = found.detach()
+            if correction:
+                decision["y"] = torch.as_tensor(solve(costs.detach().numpy()), dtype=costs.dtype)
+            return SPOPlus.apply(corrected, edge_costs(digits), matchings, solve).mean()
+        precise = corrected.double() if learned else corrected
+        found = Blackbox.apply(precise, settings["blackbox_lambda"], solve).to(costs.dtype)
+        decision["y"] = found.detach()
         return hamming(found, matchings)
 
     return loss

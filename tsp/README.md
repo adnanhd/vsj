@@ -124,9 +124,29 @@ python run_rows.py --data $DATA --rows 27 --seeds 0 1 2 3 4 5 6 7 8 9 --out runs
 python relax_agreement.py --runs runs/relax/27 --data $DATA --workers 10  # paper: 95.5--96.1 and 85.8--87.9
 ```
 
+### Other settings
+
+`train.py --config CONFIG.json` also trains configurations that `tsp_rows.json` does not list; the prior, the metric and
+the constraint weights are chosen apart from each other:
+
+```json
+{"vsj": {"forward": "H_Ent", "prior": "H_Ent", "metric": "I", "omega": 0.01, "mu": 10}}
+{"vjp": "spo", "metric": "H_Log", "omega": 0.1, "mu": 10}
+{"vjp": "blackbox", "forward": "Q", "metric": "Q", "omega": "I"}
+```
+
+- `forward`: the program of the layer: `I` (the LP), `P` (the Euclidean QP), `H_Ent`, `H_Log` or `Q` (the QP of the
+  learned Q). With `vjp` the exact solver is the forward, and `Q` replaces it with the learned QP.
+- `prior`: `I`, `P`, `H_Ent`, `H_Log` or `Q`; without it the prior is the negative inverse of the metric.
+- `metric`: `I`, `H_Ent`, `H_Log` or `Q`, and for the loss-dependent rules also a number m, for m I.
+- `omega`: 0 (no constraint rows), `"I"` (weight 1 on every active row) or a number, the temperature of the adaptive
+  weights.
+- `mu`: the strength of the regularizers (default 10).
+
 ### Files
 
-- `rules.py`: the established backward rules, the VSJ layers and the VSJ projection of SPO+ and Blackbox. The layers come
-  from the library in `../knapsack/vsj`.
+- `rules.py`: the established backward rules, and the VSJ layers and projection on the tour polytope.
+- `../vsj_rules.py`: the VSJ layers and the VSJ projection that `tsp/` and `matching/` share, from the library in
+  `../knapsack/vsj`.
 - `train.py`: data, network, training and evaluation. `gurobi_tsp.py`: the exact solver, after
   [blackbox-backprop](https://github.com/martius-lab/blackbox-backprop) (MIT, `LICENSE.blackbox-backprop`).

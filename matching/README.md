@@ -80,13 +80,35 @@ barrier), OptNet's Q = L L^T + 1e-4 I is trained with the network (L starts at t
 drop the one dependent degree row, except LP-SparseMAP, which takes each of the 16 rows as an XOR factor, and the LP of
 R1.
 
+### Other settings
+
+`train.py --config CONFIG.json` also trains configurations that `matching_rows.json` does not list; the prior, the metric and
+the constraint weights are chosen apart from each other:
+
+```json
+{"vsj": {"forward": "H_Ent", "prior": "H_Ent", "metric": "I", "omega": 0.01, "mu": 10}}
+{"native": "entropy", "mu": 10}
+{"update": "spo", "metric": "H_Log", "omega": 0.1, "mu": 10}
+{"update": "blackbox", "forward": "Q", "metric": "Q", "omega": "I"}
+```
+
+- `forward`: the program of the layer: `I` (the LP), `P` (the Euclidean QP), `H_Ent`, `H_Log` or `Q` (the QP of the
+  learned Q). With `update` the exact solver is the forward, and `Q` replaces it with the learned QP.
+- `prior`: `I`, `P`, `H_Ent`, `H_Log` or `Q`; without it the prior is the negative inverse of the metric.
+- `metric`: `I`, `H_Ent`, `H_Log` or `Q`, and for the loss-dependent rules also a number m, for m I.
+- `omega`: 0 (no constraint rows), `"I"` (weight 1 on every active row) or a number, the temperature of the adaptive
+  weights.
+- `mu`: the strength of the regularizers (default 1; Tabs. 23-25 have 10).
+
 ### Files
 
 - `grid_matching.py`: the grid graph, its exact matching (an assignment over the checkerboard bipartition, by scipy)
   and the edge costs of the vertex costs.
 - `rules.py`: the native explicit rules (Identity; SparseMAP by lp-sparsemap; OptNet by qpth; Entropy-KKT and
-  Log-barrier KKT by cvxpylayers) and their matched VSJ layers; Blackbox, after the solver of
-  [blackbox-backprop](https://github.com/martius-lab/blackbox-backprop) (MIT, `LICENSE.blackbox-backprop`), SPO+, and
-  the VSJ projection of their update. VSJ is the library in `../knapsack/vsj`.
+  Log-barrier KKT by cvxpylayers); Blackbox, after the solver of
+  [blackbox-backprop](https://github.com/martius-lab/blackbox-backprop) (MIT, `LICENSE.blackbox-backprop`), and SPO+;
+  the VSJ layers and projection on the matching polytope.
+- `../vsj_rules.py`: the VSJ layers and the VSJ projection that `tsp/` and `matching/` share, from the library in
+  `../knapsack/vsj`.
 - `train.py`: data, network, training and evaluation. `make_data.py`: the boards. `matching_rows.json`: the
   configuration of each row.

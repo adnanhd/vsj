@@ -1,7 +1,6 @@
 """The backward rules of the TSP rows. An explicit rule maps edge costs [B, E] to a point of the degree-2 polytope
 {x in [0, 1]^E: every city has degree two}; a loss-dependent rule works on distance matrices and exact tours."""
 import sys
-from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import cvxpy as cp
@@ -10,14 +9,10 @@ import torch
 from cvxpylayers.torch import CvxpyLayer
 from qpth.qp import QPFunction
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "knapsack"))  # the vsj library
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # vsj_rules
 
-from vsj.layers import VSJLayer  # noqa: E402
-from vsj.layers.vsj.params.omega import normalize_constraints  # noqa: E402
-from vsj.layers.vsj.params.projector import certificate_D  # noqa: E402
-from vsj.programs import LP, QP  # noqa: E402
-from vsj.programs.base import goal_sign  # noqa: E402
-from vsj.programs.interior import LogBarrierLP, LogEntropyLP  # noqa: E402
+import vsj_rules  # noqa: E402
+from vsj_rules import LearnedForward, Project  # noqa: E402
 
 from gurobi_tsp import exact_tours  # noqa: E402
 
@@ -105,107 +100,9 @@ class OptNet(torch.nn.Module):
 
 # ---- explicit VSJ configurations ----
 
-def with_prior(program, prior):
-    """The program with prior -I, -H_Ent^-1, -H_Log^-1 or -Q^-1 at its solution, independent of the metric."""
-    base = type(program)
-
-    class WithPrior(base):
-        Q_learned = Q_inverse = None
-
-        def prior_jacobian(self, s, z, metric_inverse):
-            s = np.asarray(s, dtype=np.float64).ravel()
-            if prior == "Q":
-                return goal_sign(self.goal) * self.Q_inverse
-            diagonal = {"I": np.ones_like(s), "H_Ent": s / STRENGTH, "H_Log": s * s / STRENGTH}[prior]
-            return goal_sign(self.goal) * np.diag(diagonal)
-
-        def learned_metric(self, s, z=None):
-            return self.Q_learned
-
-    program.__class__ = WithPrior
-    return program
-
-
-def vsj_layer(k, forward, metric, omega, prior=None):
-    """One VSJ layer. forward: I (the LP), P (the Euclidean QP), H_Ent, H_Log or Q (the learned QP); omega: 0, "I", or the
-    mu of the adaptive weights; prior: None for -M^-1, or the name of another one."""
-    A, b = degree_rows(k)
-    n = A.shape[1]
-    block = dict(A_eq=A, b_eq=b, goal="minimize", bounds=(0, 1))
-    if forward == "I":
-        program = LP(**block)
-    elif forward in ("P", "Q"):
-        program = QP(Q=STRENGTH * np.eye(n) if forward == "P" else np.eye(n), backend="osqp", **block)
-    else:
-        program = {"H_Ent": LogEntropyLP, "H_Log": LogBarrierLP}[forward](mu=STRENGTH, **block)
-        program._conic_cache[n] = None  # the library's own interior-point solver
-    if prior is not None:
-        program = with_prior(program, prior)
-    if metric == "I":
-        metric = "euclidean"
-    elif metric == "Q" and prior not in (None, "Q"):
-        metric = program.learned_metric
-    else:
-        metric = "auto"
-    weights = {0: dict(omega_eq=0.0, omega_ub=0.0), "I": dict(omega_eq=1.0, omega_ub=1.0)}.get(
-        omega, dict(omega_eq=1.0, omega_ub=None, mu=omega))
-    return VSJLayer(program, metric=metric, **weights)
-
-
-def each(function, count, layers):
-    """function(i, layer) for i < count, spread over one thread per layer."""
-    if len(layers) == 1 or count == 1:
-        return [function(i, layers[0]) for i in range(count)]
-    threads = torch.get_num_threads()
-    torch.set_num_threads(1)
-    try:
-        with ThreadPoolExecutor(len(layers)) as pool:
-            parts = list(pool.map(lambda w: [function(i, layers[w]) for i in range(w, count, len(layers))], range(len(layers))))
-    finally:
-        torch.set_num_threads(threads)
-    return [parts[i % len(layers)][i // len(layers)] for i in range(count)]
-
-
-class SolveEach(torch.autograd.Function):
-    """The VSJ layer on every sample; the learned Q gets 0.5 (G + G^T) with G = sum_i (dL/dc_i) x_i^T."""
-
-    @staticmethod
-    def forward(ctx, costs, Q, layers):
-        if Q is not None:
-            value = Q.numpy()
-            inverse = np.linalg.inv(value)
-            for layer in layers:
-                layer.solver.Q_learned, layer.solver.Q_inverse = value, inverse
-                if isinstance(layer.solver, QP):
-                    layer.solver.set_q(value)
-        ctx.costs = [c.detach().double().requires_grad_() for c in costs]
-
-        def solve(i, layer):
-            with torch.enable_grad():
-                return layer(ctx.costs[i])
-
-        ctx.points, ctx.layers, ctx.learned = each(solve, len(costs), layers), layers, Q is not None
-        return torch.stack([x.detach() for x in ctx.points]).to(costs.dtype)
-
-    @staticmethod
-    def backward(ctx, grad):
-        grads = each(lambda i, _: torch.autograd.grad(ctx.points[i], ctx.costs[i], grad[i].double())[0], len(grad), ctx.layers)
-        G = sum(torch.outer(g, x.detach()) for g, x in zip(grads, ctx.points)) if ctx.learned else None
-        return torch.stack(grads).to(grad.dtype), None if G is None else 0.5 * (G + G.T), None
-
-
-class VSJ(torch.nn.Module):
-    def __init__(self, k, workers=1, **configuration):
-        super().__init__()
-        self.layers = [vsj_layer(k, **configuration) for _ in range(workers)]
-
-    def forward(self, costs, Q=None):
-        return SolveEach.apply(costs, Q, self.layers)
-
-
 def explicit_rule(k, config, workers, device="cpu"):
     if "vsj" in config:
-        return VSJ(k, workers, **config["vsj"])
+        return vsj_rules.VSJ(degree_rows(k), degree_rows(k), workers, **{"mu": STRENGTH, **config["vsj"]})
     if config["native"] == "identity":
         return lambda costs, Q=None: Identity.apply(costs, k)
     return OptNet(k, device) if config["native"] == "optnet" else Regularized(config["native"], k)
@@ -217,62 +114,55 @@ class SPOPlus(torch.autograd.Function):
     """The SPO+ loss of each sample; its backward is 2 (y - y(2 c_hat - c))."""
 
     @staticmethod
-    def forward(ctx, predicted, true, tour):
+    def forward(ctx, predicted, true, tour, solve=exact_tours):
         reflected = 2.0 * predicted - true
-        ctx.grad = 2.0 * (tour - torch.as_tensor(exact_tours(reflected.numpy()), dtype=predicted.dtype))
+        ctx.grad = 2.0 * (tour - torch.as_tensor(solve(reflected.numpy()), dtype=predicted.dtype))
         found = tour - 0.5 * ctx.grad
         return -(reflected * found).sum((1, 2)) + 2.0 * (predicted * tour).sum((1, 2)) - (true * tour).sum((1, 2))
 
     @staticmethod
     def backward(ctx, grad):
-        return grad[:, None, None] * ctx.grad, None, None
+        return grad[:, None, None] * ctx.grad, None, None, None
 
 
 class Blackbox(torch.autograd.Function):
     """Differentiation of blackbox solvers: the tour at the costs shifted by lambda times the incoming gradient."""
 
     @staticmethod
-    def forward(ctx, predicted, strength):
-        ctx.costs, ctx.strength = predicted.numpy(), strength
-        ctx.tours = exact_tours(ctx.costs)
+    def forward(ctx, predicted, strength, solve=exact_tours):
+        ctx.costs, ctx.strength, ctx.solve = predicted.numpy(), strength, solve
+        ctx.tours = solve(ctx.costs)
         return torch.as_tensor(ctx.tours, dtype=predicted.dtype)
 
     @staticmethod
     def backward(ctx, grad):
-        shifted = exact_tours(ctx.costs + ctx.strength * grad.numpy())
-        return torch.as_tensor((shifted - ctx.tours) / ctx.strength, dtype=grad.dtype), None
+        shifted = ctx.solve(ctx.costs + ctx.strength * grad.numpy())
+        return torch.as_tensor((shifted - ctx.tours) / ctx.strength, dtype=grad.dtype), None, None
 
 
-class Projection:
-    """Pi g at a 0/1 tour, for M = I and adaptive weights of temperature mu."""
-
-    def __init__(self, k, mu):
-        self.A, b = degree_rows(k)
-        self.mu, self.program = mu, LP(A_eq=self.A, b_eq=b, goal="minimize", bounds=(0.0, 1.0))
-        p = self.program
-        self.constraints = normalize_constraints(p.A_eq, p.b_eq, p.A_ub, p.b_ub, p.bounds, self.A.shape[1])
-
-    def __call__(self, g, tour):
-        k, n = self.A.shape
-        certificate = self.program.active_set_certificate(np.zeros(n), tour, tol=1e-6)
-        F, d = certificate_D(certificate, self.constraints, self.mu, 1.0, None)
-        shrink = np.ones(n)  # of each coordinate, by its active bound: d / (1 + d)
-        shrink[np.abs(F[k:]).argmax(1)] = d[k:] / (1.0 + d[k:])
-        g = shrink * g
-        dual = np.linalg.lstsq(self.A @ (shrink[:, None] * self.A.T), self.A @ g, rcond=None)[0]
-        return g - shrink * (self.A.T @ dual)
-
-
-class Project(torch.autograd.Function):
-    """The identity forward; the backward projects the update that reaches the predicted distances."""
-
-    @staticmethod
-    def forward(ctx, predicted, projection, decision):
-        ctx.projection, ctx.decision = projection, decision
-        return predicted.view_as(predicted)
+class ProjectMatrix(Project):
+    """Project on distance matrices: the update of the upper triangle, projected and written to both triangles."""
 
     @staticmethod
     def backward(ctx, grad):
-        edges, tours = to_edges(grad).double().numpy(), to_edges(ctx.decision["tours"]).double().numpy()
-        projected = np.stack([ctx.projection(g, y) for g, y in zip(edges, tours)])
-        return to_matrix(torch.as_tensor(projected, dtype=grad.dtype), grad.shape[-1]), None, None
+        edges, *others = Project.backward(ctx, to_edges(grad))
+        return to_matrix(edges, grad.shape[-1]), *others
+
+
+def learned_solver(k, workers):
+    """The learned QP as a solver on distance matrices."""
+    forward = LearnedForward(degree_rows(k), workers)
+    return forward, lambda costs: to_matrix(torch.as_tensor(forward(to_edges(torch.as_tensor(costs)))), k).numpy()
+
+
+def learns_q(config):
+    """True for the rows that train OptNet's Q with the network."""
+    return config.get("native") == "optnet" or config.get("forward") == "Q" or "Q" in config.get("vsj", {}).values()
+
+
+def projection(k, config):
+    """The correction of the update that reaches the edge costs; None leaves the update as it is."""
+    if config.get("omega", 0) == 0:
+        return None
+    return vsj_rules.Projection(degree_rows(k), config["omega"], config.get("metric", 1.0), config.get("mu", STRENGTH),
+                                reduced=True)
