@@ -1,5 +1,7 @@
 """The exact tour of a distance matrix: Gurobi with lazy subtour cuts, the model of
 github.com/martius-lab/blackbox-backprop (MIT, LICENSE.blackbox-backprop) as the paper's runs built it."""
+import itertools
+
 import gurobipy as gp
 import numpy as np
 from gurobipy import GRB
@@ -34,8 +36,24 @@ def shortest_cycle(k, edges):
     return min(cycles, key=len)
 
 
+WORK = 5.0  # Gurobi work units, about seconds; a tour that needs more is solved again with another branching seed
+
+
 def exact_tour(distances, time_limit=0.0):
     """The 0/1 adjacency matrix of the shortest tour; with a time limit, of the best tour found within it.
+
+    Without a time limit a solve that passes WORK units starts again with Gurobi's Seed 1, 2, ..., the units doubled
+    after every four: with an unlucky seed one tour in about a thousand can take minutes to hours."""
+    if time_limit > 0:
+        return solve_tour(distances, time_limit)
+    for seed in itertools.count():
+        tour = solve_tour(distances, seed=seed, work=WORK * 2 ** (seed // 4))
+        if tour is not None:
+            return tour
+
+
+def solve_tour(distances, time_limit=0.0, seed=0, work=0.0):
+    """The tour of one Gurobi solve, or None when it needs more than the given work units.
 
     One binary per pair i >= j at cost distances[i][j], the diagonal held at 0; variables, rows and cuts are added
     in the order of the paper's solver, which decides the tour Gurobi returns when several tie."""
@@ -45,6 +63,8 @@ def exact_tour(distances, time_limit=0.0):
         model.Params.Threads = 1
         if time_limit > 0:
             model.Params.TimeLimit = time_limit
+        if work > 0:
+            model.Params.Seed, model.Params.WorkLimit = seed, work
         model.Params.MIPGap = model.Params.MIPGapAbs = 0.0
         x = {}
         for i in range(k):
@@ -74,6 +94,8 @@ def exact_tour(distances, time_limit=0.0):
                 m.cbLazy(inside <= len(cycle) - 1)
 
         model.optimize(cut_subtours)
+        if model.Status == GRB.WORK_LIMIT:
+            return None
         value = model.getAttr("x", x)
         tour = np.zeros((k, k))
         for (i, j), v in value.items():

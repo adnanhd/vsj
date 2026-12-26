@@ -1,4 +1,4 @@
-# MNIST perfect matching (4x4 boards): Tables 14 and 21
+# MNIST perfect matching (4x4 boards): Tables 14, 20, 21 and 23-25
 
 A convolutional network reads each 22x22 cell of a 4x4 board of MNIST digits and returns a vertex cost; the edge between
 two adjacent cells costs 10 c_u + c_v, u the left or upper cell. The solver returns the minimum-cost perfect matching of
@@ -46,6 +46,7 @@ DATA=/path/to/data/4x4_mnist_nonunique
 
 ```bash
 python run_rows.py --data $DATA --rows 22 25 -j 2 --threads 4   # Tab. 14
+python run_rows.py --data $DATA --rows P-Q_M-Q_O-0.01 -j 2 --threads 4   # one row of Tab. 20
 python make_table.py                                             # reproduced against the paper
 ```
 
@@ -80,6 +81,13 @@ barrier), OptNet's Q = L L^T + 1e-4 I is trained with the network (L starts at t
 drop the one dependent degree row, except LP-SparseMAP, which takes each of the 16 rows as an XOR factor, and the LP of
 R1.
 
+Tab. 20 reports the test regret and Tabs. 23-25 the validation regret; `matching_rows.json` holds them as `test_regret`
+and `validation_regret`, and `make_table.py` prints both splits. The rows are named by their setting: `P-Q_M-H_Ent_O-0.01`
+is the prior -Q^-1 with the metric H_Ent and adaptive weights of temperature 0.01, `spo_M-H_Log_O-I` is SPO+ corrected
+with the metric H_Log and weight 1 on every active row. The regularizers have strength 10 there. Three numbers of Tab. 25
+in the group M = Q (SPO+ with Omega = 0 and with temperature 1, Blackbox with Omega = 0) come from runs with M = 10 I and
+the exact solver: rows `1`, `spo_M-10I_O-1` and `22`.
+
 ### Other settings
 
 `train.py --config CONFIG.json` also trains configurations that `matching_rows.json` does not list; the prior, the metric and
@@ -88,6 +96,7 @@ the constraint weights are chosen apart from each other:
 ```json
 {"vsj": {"forward": "H_Ent", "prior": "H_Ent", "metric": "I", "omega": 0.01, "mu": 10}}
 {"native": "entropy", "mu": 10}
+{"native": "quadratic", "mu": 10}
 {"update": "spo", "metric": "H_Log", "omega": 0.1, "mu": 10}
 {"update": "blackbox", "forward": "Q", "metric": "Q", "omega": "I"}
 ```
@@ -99,6 +108,8 @@ the constraint weights are chosen apart from each other:
 - `omega`: 0 (no constraint rows), `"I"` (weight 1 on every active row) or a number, the temperature of the adaptive
   weights.
 - `mu`: the strength of the regularizers (default 1; Tabs. 23-25 have 10).
+- `native`: `identity`, `optnet`, `entropy`, `logbarrier`, `sparsemap` (LP-SparseMAP) or `quadratic`, the program of
+  SparseMAP solved and differentiated by cvxpylayers; the SparseMAP native of Tab. 23 is `quadratic` at mu 10.
 
 ### Files
 

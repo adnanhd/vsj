@@ -17,7 +17,7 @@ from rules import (Blackbox, LearnedQ, ProjectMatrix, SPOPlus, explicit_rule, le
                    to_edges, to_matrix)
 
 TRAINING = dict(epochs=100, batch=50, lr=5e-5, betas=(0.5, 0.999), eps=1e-3, milestones=(80, 90), blackbox_lambda=20.0,
-                repellent=20.0, repellent_epochs=(15, 30), decode_seconds=60.0)
+                repellent=20.0, repellent_epochs=(15, 30), decode_seconds=0.0)
 
 
 class ConvNet(torch.nn.Module):

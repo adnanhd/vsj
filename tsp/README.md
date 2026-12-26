@@ -1,4 +1,4 @@
-# Travelling salesman problem (Globe TSP, 40 cities): Tables 3, 4, 11, 17 and 22
+# Travelling salesman problem (Globe TSP, 40 cities): Tables 3, 4, 11, 17 and 22-25
 
 A convolutional network sees the flags of 40 countries and places each country on the globe; the solver returns the
 shortest tour through the predicted places. Test regret is the length of that tour under the true distances divided by
@@ -23,6 +23,7 @@ DATA=/path/to/40_countries_from_100
 python run_rows.py --data $DATA --rows B1 B2 B3 B4 B5 R1 R2 R3 R4 R5 -j 4 --workers 8   # Tab. 11
 python run_rows.py --data $DATA --rows I2 U2 Q5 U3 U4 L5 -j 4 --workers 8               # Tab. 3, with rows B1-B5 above
 python run_rows.py --data $DATA --rows 1 4 22 27 -j 4                                   # Tab. 4 and 17
+python run_rows.py --data $DATA --rows P-H_Ent_M-I_O-0.01 -j 3                          # one row of Tab. 24
 python make_table.py                                                                    # reproduced against the paper
 python seed_outcomes.py                                                                 # Tab. 17
 ```
@@ -35,8 +36,10 @@ program run there and the tours are decoded on the CPU. The other rules solve on
 by 0.75% of their norm.
 `--threads` sets the BLAS and torch threads of each run (default 1; the paper's runs had 16 on other CPUs). The
 trained networks tie many edge costs, so a seed's test regret moves with the machine and the thread count:
-scoring the paper's seed-0 model of row R1 on another machine gives 0.4087 against its recorded 0.4036. The mean and
-spread over seeds are what a rerun reproduces.
+scoring the paper's seed-0 model of row R1 on another machine gives 0.4087 against its recorded 0.4036. Two saved models
+of Tab. 24 place about 15% of the country pairs closer than 0.001 rad; computing the network with SSE4 instead of AVX2
+instructions changes no predicted distance by more than 0.0006 rad, and the validation regret goes from 0.1720 to 0.1865
+and from 0.1993 to 0.2189. The mean and spread over seeds are what a rerun reproduces.
 
 **Evaluate** a trained predictor, a run's `model.pt` or one of `models/`:
 
@@ -123,6 +126,12 @@ tour edges at their upper bound (recall), mean over instances, then over seeds, 
 python run_rows.py --data $DATA --rows 27 --seeds 0 1 2 3 4 5 6 7 8 9 --out runs/relax --keep-epochs 1 50 100 -j 10
 python relax_agreement.py --runs runs/relax/27 --data $DATA --workers 10  # paper: 95.5--96.1 and 85.8--87.9
 ```
+
+Tabs. 23-25 report the validation regret. Their rows stand in `tsp_rows.json` as `validation_regret`, beside
+`test_regret`, and `make_table.py` prints both splits. A row that Tabs. 3, 4 or 11 have too keeps its name there. The
+others are named by their setting: `P-H_Ent_M-I_O-0.01` is the prior -H_Ent^-1 with the metric I and adaptive weights of
+temperature 0.01, `spo_M-H_Log_O-I` is SPO+ corrected with the metric H_Log and weight 1 on every active row. `seeds` is
+the number of seeds in the paper's mean, 1 to 3 for most rows of Tabs. 24 and 25.
 
 ### Other settings
 

@@ -104,11 +104,14 @@ class OptNet(torch.nn.Module):
 
 
 class Regularized(torch.nn.Module):
-    """Entropy-KKT and Log-barrier KKT: cvxpylayers on min c.x - mu sum entr(x) or c.x - mu sum log(x) over the
-    polytope; the entropy program is solved to 1e-9 with the dense derivative."""
+    """Entropy-KKT, Log-barrier KKT and the quadratic program of SparseMAP: cvxpylayers on min c.x - mu sum entr(x),
+    c.x - mu sum log(x) or c.x + (mu / 2) ||x||^2 over the polytope; the entropy program is solved to 1e-9 with the
+    dense derivative."""
 
-    TERMS = {"entropy": lambda x: cp.sum(cp.entr(x)), "logbarrier": lambda x: cp.sum(cp.log(x))}
-    SOLVER = {"entropy": dict(eps_abs=1e-9, eps_rel=1e-9, max_iters=200000, mode="dense"), "logbarrier": {}}
+    TERMS = {"entropy": lambda x: cp.sum(cp.entr(x)), "logbarrier": lambda x: cp.sum(cp.log(x)),
+             "quadratic": lambda x: -0.5 * cp.sum_squares(x)}
+    SOLVER = {"entropy": dict(eps_abs=1e-9, eps_rel=1e-9, max_iters=200000, mode="dense"), "logbarrier": {},
+              "quadratic": {}}
 
     def __init__(self, rule, k, mu=STRENGTH):
         super().__init__()

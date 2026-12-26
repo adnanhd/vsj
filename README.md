@@ -9,14 +9,15 @@ the constraints. Established backward rules are particular choices; others can b
 
 | Folder | Experiment | Paper | Hardware |
 |---|---|---|---|
-| [`operators/`](operators/README.md) | Exact Jacobians of five native backward rules against VSJ | Tables 12 and 13 | CPU, 20 seconds |
-| [`tsp/`](tsp/README.md) | Travelling salesman problem, 40 cities | Tables 3, 4 and 11 | CPU, Gurobi license |
-| [`knapsack/`](knapsack/README.md) | Fractional knapsack of the PredOpt benchmark, 48 items | Tables 2, 3 and 4 | CPU |
-| [`pear/`](pear/README.md) | Binary knapsack and time-series portfolio in PEAR's pipeline; constraint weights and dXPP | Table 5, Fig. 4(a, b), App. H.2 | CUDA GPU, Gurobi license |
-| [`portfolio/`](portfolio/README.md) | Synthetic portfolio of the PredOpt benchmark, degree 16, noise 2 | Tables 3 and 4 | CPU, Gurobi license |
-| [`matching/`](matching/README.md) | Perfect matching on 4x4 boards of MNIST digits | Table 14 | CPU |
+| [`operators/`](operators/README.md) | Exact Jacobians of five native backward rules against VSJ | Tables 12, 13, 18(A) and 19 | CPU, 20 seconds |
+| [`tsp/`](tsp/README.md) | Travelling salesman problem, 40 cities | Tables 3, 4, 11, 17 and 22-25 | CPU, Gurobi license |
+| [`knapsack/`](knapsack/README.md) | Fractional knapsack of the PredOpt benchmark, 48 items | Tables 2-4, 11, 20 and 23-25 | CPU |
+| [`pear/`](pear/README.md) | Binary knapsack and time-series portfolio in PEAR's pipeline; constraint weights and dXPP | Tables 5, 10 and 22, Fig. 4(a, b), App. H.2 | CUDA GPU, Gurobi license |
+| [`portfolio/`](portfolio/README.md) | Synthetic portfolio of the PredOpt benchmark, degree 16, noise 2 | Tables 3, 4, 11, 20 and 23-25 | CPU, Gurobi license |
+| [`matching/`](matching/README.md) | Perfect matching on 4x4 boards of MNIST digits | Tables 14, 20 and 23-25 | CPU |
 | [`graph_matching/`](graph_matching/README.md) | Keypoint matching on Pascal VOC-U | Table 15 | CUDA GPU |
 | [`runtime/`](runtime/README.md) | Time and memory of a training batch, native rules against VSJ | Table 21 | CPU, Linux, Gurobi license |
+| [`saved_models/`](saved_models/README.md) | Printed TSP and matching numbers scored from the saved models | Tables 3, 4, 11, 17, 20 and 23-25 | CPU |
 
 ## Requirements
 
@@ -69,6 +70,21 @@ python run_cells.py --tsp-data $TSP_DATA --matching-data $MATCHING_DATA   # Tabl
 ```
 
 The README of each folder lists the command for every table row.
+
+[`numbers.tsv`](numbers.tsv) names, for each of the 848 numbers of Tables 2-20 and 22-25 in the version of the paper that
+was accepted, the folder, the row and the split it comes from. For example, the line
+
+```
+24	Matching	VSJ | - H_Ent^-1 | I | Omega(1)	0.0469+-0.0033	matching	P-H_Ent_M-I_O-1	val	0.0469+-0.0034	3c0fef776cb0,899d3a02d67b
+```
+
+is trained by `python run_rows.py --data $DATA --rows P-H_Ent_M-I_O-1` in `matching/`, and `make_table.py` prints its
+validation regret. In `knapsack/` the row `vsj/L1` is `--table vsj --rows L1`; in `portfolio/` the row is the cell name
+for `--cells`; in `pear/` it is the task and the arm. A line with two rows is their difference. The column `value` is what
+our runs of this repository gave, or the score of the saved models where the number was checked that way, and `runs` holds
+their ids in our records; `-` stands where a run has not ended. The numbers of Tables 5 and 10 were printed from runs on
+another cluster. The scores of the saved TSP models depend on the CPU and differ from the printed ones by at most 0.0105
+(`saved_models/README.md`).
 
 ## Evaluation
 
