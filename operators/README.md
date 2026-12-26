@@ -20,7 +20,9 @@ python mechanism.py                      # Tables 18(A) and 19, a few seconds
 ```
 
 The script prints the largest spectral, relative and entrywise error of each row next to the paper's value. SparseMAP and
-Entropy-KKT agree to float64 rounding, so their errors (1e-16 to 1e-14) depend on the CPU and the library versions. The
+Entropy-KKT agree to float64 rounding, so their errors (1e-16 to 1e-14) depend on the CPU and the library versions. With
+`MKL_CBWR=COMPATIBLE python check_operators.py`, which makes MKL take the same code path on every x86 CPU, SparseMAP gives
+the 8.36e-16, 2.36e-16 and 4.44e-16 of the accepted version. The
 errors of OptNet and Log-barrier KKT come from the native code: `qpth` clamps inequality duals and slacks at 1e-8, and
 IntOpt returns float32.
 
