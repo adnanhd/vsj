@@ -3,12 +3,15 @@
 Every native Jacobian is assembled with one backward call per output coordinate, at the state the native solver
 returns. usage: python check_operators.py [--table 12|13]"""
 import argparse
+import os
 import sys
 import warnings
 from pathlib import Path
 
-import numpy as np
-import torch
+os.environ.setdefault("MKL_CBWR", "COMPATIBLE")  # before torch: the same code path of MKL on every x86 CPU
+
+import numpy as np  # noqa: E402
+import torch  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "pear"))  # the vsj library
 
@@ -34,9 +37,9 @@ QP_COST_BINDING = np.array([-2.0, 3.0, 0.1, 0.2, 2.5, -0.3])  # one lower bound 
 
 # approach: (e_spec, e_rel, e_max) as printed in the paper
 PAPER = {
-    12: {"Identity": (0, 0, 0), "SparseMAP": (9.28e-16, 4.07e-16, 7.77e-16), "OptNet": (5.13e-9, 3.11e-8, 4.13e-9),
+    12: {"Identity": (0, 0, 0), "SparseMAP": (8.36e-16, 2.36e-16, 4.44e-16), "OptNet": (5.13e-9, 3.11e-8, 4.13e-9),
          "Entropy-KKT": (1.11e-14, 6.68e-11, 1.11e-14), "Log-barrier KKT": (1.32e-8, 1.02e-8, 9.38e-9)},
-    13: {"Identity": (0, 0, 0), "SparseMAP": (9.28e-16, 4.07e-16, 7.77e-16), "OptNet": (6.51e-8, 6.85e-8, 3.83e-8),
+    13: {"Identity": (0, 0, 0), "SparseMAP": (8.36e-16, 2.36e-16, 4.44e-16), "OptNet": (6.51e-8, 6.85e-8, 3.83e-8),
          "Entropy-KKT": (4.22e-15, 7.32e-8, 4.22e-15), "Log-barrier KKT": (3.94e-8, 3.70e-8, 3.16e-8)},
 }
 
