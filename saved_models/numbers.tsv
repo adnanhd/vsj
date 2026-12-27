@@ -1,7 +1,7 @@
 table	column	row	printed	problem	split	kind	models
 3	Bare prior	TSP | SparseMAP (- I)	0.2675+-0.1313	tsp	test	mean	c814b48cc5d6,355192f0e962
 3	Validation-selected VSJ	TSP | SparseMAP (- I)	0.1157+-0.0191	tsp	test	mean	764461fef865,3744a3cdaa51,adaa01732bdc
-3	Native	OptNet (- Q_theta^-1)	0.2619+-0.0738	tsp	test	mean	33c07787f409,a65cee1f17de,471a7cab9966
+3	Native	OptNet (- Q_theta^-1)	0.2619+-0.0738	tsp	test	mean of rounded	33c07787f409,a65cee1f17de,471a7cab9966
 3	Bare prior	OptNet (- Q_theta^-1)	0.1853+-0.0118	tsp	test	mean	f4a6dc62edee,bc634f66d726,42cfb3c62b68
 3	Native	Entropy-KKT (- H_Ent^-1)	0.1871+-0.0134	tsp	test	mean	994fda306353,d70976b7586f,ea6a20ab6f18
 3	Bare prior	Entropy-KKT (- H_Ent^-1)	0.1727+-0.0502	tsp	test	mean	0def44849584,aa4d72dcd3fe,8388beef64e8,581ef8b61c61,f37195d5d08d
@@ -9,29 +9,35 @@ table	column	row	printed	problem	split	kind	models
 3	Native	Log-barrier KKT (- H_Log^-1)	0.1970+-0.0117	tsp	test	mean	b632ad763aa1,a52759109378,915c306b8273
 3	Bare prior	Log-barrier KKT (- H_Log^-1)	0.3076+-0.1614	tsp	test	mean	4d58259a1754,b14cfa6a4ce3,bbd79b9643fe,7b0a617df0c9,6267e6e4be25
 3	Validation-selected VSJ	Log-barrier KKT (- H_Log^-1)	0.1146+-0.0324	tsp	test	mean	7e207b5aa77c,a422c7903129,7d1291f2c5d9
+3	Native	TSP | SparseMAP (- I)	0.1676+-0.0041	tsp	test	mean	table2_mu10/tsp/2_Sparsemax_vendor_seed0,table2_mu10/tsp/2_Sparsemax_vendor_seed1,table2_mu10/tsp/2_Sparsemax_vendor_seed2,table2_mu10/tsp/2_Sparsemax_vendor_seed3,table2_mu10/tsp/2_Sparsemax_vendor_seed4
+3	Validation-selected VSJ	OptNet (- Q_theta^-1)	0.0992+-0.0067	tsp	test	mean	panelbc/tsp_qtheta/C_Q5_pT_mT_oa0.01_seed0,panelbc/tsp_qtheta/C_Q5_pT_mT_oa0.01_seed1,panelbc/tsp_qtheta/C_Q5_pT_mT_oa0.01_seed2
+3	Delta native	OptNet (- Q_theta^-1) | ( Q_theta,Omega(10^-2))	-0.1627	tsp	test	difference	panelbc/tsp_qtheta/C_Q5_pT_mT_oa0.01_seed0,panelbc/tsp_qtheta/C_Q5_pT_mT_oa0.01_seed1,panelbc/tsp_qtheta/C_Q5_pT_mT_oa0.01_seed2;33c07787f409,a65cee1f17de,471a7cab9966
 4	Native baseline	TSP | SPO+	0.0133+-0.0148	tsp	test	mean	eb4c9eec6a08,9223f91c5079,37a931ce43f9,cdaf03f1c62d,63e4dd8e3454,8b4fb9fe329c,d3fdaa22420c,f365ef8a1a3a,99dca5e58f1f,7d1399b652c3,79fbf1ec66f2,c09f4b5a6166,90bd78e55090,1dc37304cdfd,f0e230a73e87,c96609cc8130,1191cb17446c,6b57493be3ad,47ba71cba44a,1a2afc3641a4
 4	Validation-selected VSJ	TSP | SPO+	0.0065+-0.0129	tsp	test	mean	fe954b0f281c,ac49769547bc,677a1cf388ef,3e424071bb06,4dc5ba897453,d24ff23248a9,34c228ea8322,04d5f6d82ddb,95e43d454e1b,def74bf07311,3bdd4674a7f9,00c3436266a6,86fd94e2dc4d,01e020877080,b644a7f3a5c4,066d65bc44d1,4887d042fd72,1d5e17ddc944,de88efcf47af,f69a0b52ef03
 4	Native baseline	Blackbox	0.4549+-0.9334	tsp	test	mean	a8f2e9c5df77,025f495c8abf,906dce8d6330,b062eaa59375,d2f14642241e,2d412a01c158,785910cd8c45,dacf34962ba4,4eaf4f473625,28a601d1b897,8368ce4627c1,9865b5367b46,d63809b5403c,cd17768174a0,d59f3c87c383,101fd07979ed,4fe622300764,c0e15b2b21af,151bac47467e,94b0b4cfe205
 4	Validation-selected VSJ	Blackbox	0.0030+-0.0135	tsp	test	mean	b9c3096f011c,79e7a2b20bc8,b3023b4cf104,fc42485d67d9,250db9387ec7,a96f9334b435,1741751e1231,087e9f928bfc,89f21eefba2f,ab6ee8f17caf,49dba40f0ef1,6ad2f418e2e2,6eb95d91287c,bb246c388cf6,e0b8be6d931c,cffaad8d23cd,cc87c9683af6,c4e69913dc3e,b95e047c7d30,834bd2e9011f
 11	Identity Update	TSP | Native	0.2675+-0.1313	tsp	test	mean	c814b48cc5d6,355192f0e962
-11	OptNet	TSP | Native	0.2619+-0.0738	tsp	test	mean	33c07787f409,a65cee1f17de,471a7cab9966
+11	OptNet	TSP | Native	0.2619+-0.0738	tsp	test	mean of rounded	33c07787f409,a65cee1f17de,471a7cab9966
 11	Entropy-KKT	TSP | Native	0.1871+-0.0134	tsp	test	mean	994fda306353,d70976b7586f,ea6a20ab6f18
 11	Log-barrier KKT	TSP | Native	0.1970+-0.0117	tsp	test	mean	b632ad763aa1,a52759109378,915c306b8273
 11	OptNet	Matched VSJ	0.2674+-0.0028	tsp	test	mean	ee423f045070,d08ce1dfe204,107df0db37b2
 11	Entropy-KKT	Matched VSJ	0.1771+-0.0087	tsp	test	mean	813206cfc371,8ef8fe93a90d,50d45df160d0,8bdd917268c0,3bba17c5db9d
 11	Log-barrier KKT	Matched VSJ	0.2043+-0.0116	tsp	test	mean	e93538cb417c,278fad625873,de4d670cee81,cd7bd11436c8,773bc38a23ea
-17	Collapsed	Native Blackbox	4	tsp	test	collapsed	a8f2e9c5df77,025f495c8abf,906dce8d6330,b062eaa59375,d2f14642241e,2d412a01c158,785910cd8c45,dacf34962ba4,4eaf4f473625,28a601d1b897,8368ce4627c1,9865b5367b46,d63809b5403c,cd17768174a0,d59f3c87c383,101fd07979ed,4fe622300764,c0e15b2b21af,151bac47467e,94b0b4cfe205
-17	Stalled	Native Blackbox	0	tsp	test	stalled	a8f2e9c5df77,025f495c8abf,906dce8d6330,b062eaa59375,d2f14642241e,2d412a01c158,785910cd8c45,dacf34962ba4,4eaf4f473625,28a601d1b897,8368ce4627c1,9865b5367b46,d63809b5403c,cd17768174a0,d59f3c87c383,101fd07979ed,4fe622300764,c0e15b2b21af,151bac47467e,94b0b4cfe205
-17	Relative test regret downarrow	Native Blackbox	0.4549+-0.9334	tsp	test	mean	a8f2e9c5df77,025f495c8abf,906dce8d6330,b062eaa59375,d2f14642241e,2d412a01c158,785910cd8c45,dacf34962ba4,4eaf4f473625,28a601d1b897,8368ce4627c1,9865b5367b46,d63809b5403c,cd17768174a0,d59f3c87c383,101fd07979ed,4fe622300764,c0e15b2b21af,151bac47467e,94b0b4cfe205
-17	Collapsed	Blackbox + VSJ	0	tsp	test	collapsed	b9c3096f011c,79e7a2b20bc8,b3023b4cf104,fc42485d67d9,250db9387ec7,a96f9334b435,1741751e1231,087e9f928bfc,89f21eefba2f,ab6ee8f17caf,49dba40f0ef1,6ad2f418e2e2,6eb95d91287c,bb246c388cf6,e0b8be6d931c,cffaad8d23cd,cc87c9683af6,c4e69913dc3e,b95e047c7d30,834bd2e9011f
-17	Stalled	Blackbox + VSJ	1	tsp	test	stalled	b9c3096f011c,79e7a2b20bc8,b3023b4cf104,fc42485d67d9,250db9387ec7,a96f9334b435,1741751e1231,087e9f928bfc,89f21eefba2f,ab6ee8f17caf,49dba40f0ef1,6ad2f418e2e2,6eb95d91287c,bb246c388cf6,e0b8be6d931c,cffaad8d23cd,cc87c9683af6,c4e69913dc3e,b95e047c7d30,834bd2e9011f
-17	Relative test regret downarrow	Blackbox + VSJ	0.0030+-0.0135	tsp	test	mean	b9c3096f011c,79e7a2b20bc8,b3023b4cf104,fc42485d67d9,250db9387ec7,a96f9334b435,1741751e1231,087e9f928bfc,89f21eefba2f,ab6ee8f17caf,49dba40f0ef1,6ad2f418e2e2,6eb95d91287c,bb246c388cf6,e0b8be6d931c,cffaad8d23cd,cc87c9683af6,c4e69913dc3e,b95e047c7d30,834bd2e9011f
-17	Collapsed	Native SPO+	0	tsp	test	collapsed	eb4c9eec6a08,9223f91c5079,37a931ce43f9,cdaf03f1c62d,63e4dd8e3454,8b4fb9fe329c,d3fdaa22420c,f365ef8a1a3a,99dca5e58f1f,7d1399b652c3,79fbf1ec66f2,c09f4b5a6166,90bd78e55090,1dc37304cdfd,f0e230a73e87,c96609cc8130,1191cb17446c,6b57493be3ad,47ba71cba44a,1a2afc3641a4
-17	Stalled	Native SPO+	11	tsp	test	stalled	eb4c9eec6a08,9223f91c5079,37a931ce43f9,cdaf03f1c62d,63e4dd8e3454,8b4fb9fe329c,d3fdaa22420c,f365ef8a1a3a,99dca5e58f1f,7d1399b652c3,79fbf1ec66f2,c09f4b5a6166,90bd78e55090,1dc37304cdfd,f0e230a73e87,c96609cc8130,1191cb17446c,6b57493be3ad,47ba71cba44a,1a2afc3641a4
-17	Relative test regret downarrow	Native SPO+	0.0133+-0.0148	tsp	test	mean	eb4c9eec6a08,9223f91c5079,37a931ce43f9,cdaf03f1c62d,63e4dd8e3454,8b4fb9fe329c,d3fdaa22420c,f365ef8a1a3a,99dca5e58f1f,7d1399b652c3,79fbf1ec66f2,c09f4b5a6166,90bd78e55090,1dc37304cdfd,f0e230a73e87,c96609cc8130,1191cb17446c,6b57493be3ad,47ba71cba44a,1a2afc3641a4
-17	Collapsed	SPO+ + VSJ	0	tsp	test	collapsed	fe954b0f281c,ac49769547bc,677a1cf388ef,3e424071bb06,4dc5ba897453,d24ff23248a9,34c228ea8322,04d5f6d82ddb,95e43d454e1b,def74bf07311,3bdd4674a7f9,00c3436266a6,86fd94e2dc4d,01e020877080,b644a7f3a5c4,066d65bc44d1,4887d042fd72,1d5e17ddc944,de88efcf47af,f69a0b52ef03
-17	Stalled	SPO+ + VSJ	5	tsp	test	stalled	fe954b0f281c,ac49769547bc,677a1cf388ef,3e424071bb06,4dc5ba897453,d24ff23248a9,34c228ea8322,04d5f6d82ddb,95e43d454e1b,def74bf07311,3bdd4674a7f9,00c3436266a6,86fd94e2dc4d,01e020877080,b644a7f3a5c4,066d65bc44d1,4887d042fd72,1d5e17ddc944,de88efcf47af,f69a0b52ef03
-17	Relative test regret downarrow	SPO+ + VSJ	0.0065+-0.0129	tsp	test	mean	fe954b0f281c,ac49769547bc,677a1cf388ef,3e424071bb06,4dc5ba897453,d24ff23248a9,34c228ea8322,04d5f6d82ddb,95e43d454e1b,def74bf07311,3bdd4674a7f9,00c3436266a6,86fd94e2dc4d,01e020877080,b644a7f3a5c4,066d65bc44d1,4887d042fd72,1d5e17ddc944,de88efcf47af,f69a0b52ef03
+11	SparseMAP	TSP | Native	0.1676+-0.0041	tsp	test	mean	table2_mu10/tsp/2_Sparsemax_vendor_seed0,table2_mu10/tsp/2_Sparsemax_vendor_seed1,table2_mu10/tsp/2_Sparsemax_vendor_seed2,table2_mu10/tsp/2_Sparsemax_vendor_seed3,table2_mu10/tsp/2_Sparsemax_vendor_seed4
+11	Identity Update	Matched VSJ	0.2514+-0.1070	tsp	test	mean	table2_mu10/tsp/1_STE_vsj_seed0,table2_mu10/tsp/1_STE_vsj_seed1,table2_mu10/tsp/1_STE_vsj_seed2,table2_mu10/tsp/1_STE_vsj_seed3,table2_mu10/tsp/1_STE_vsj_seed4
+11	SparseMAP	Matched VSJ	0.1672+-0.0024	tsp	test	mean	table2_mu10/tsp/2_Sparsemax_vsj_seed0,table2_mu10/tsp/2_Sparsemax_vsj_seed1,table2_mu10/tsp/2_Sparsemax_vsj_seed2,table2_mu10/tsp/2_Sparsemax_vsj_seed3,table2_mu10/tsp/2_Sparsemax_vsj_seed4
+17	Collapsed	Native Blackbox	4/20	tsp	test	collapsed	a8f2e9c5df77,025f495c8abf,906dce8d6330,b062eaa59375,d2f14642241e,2d412a01c158,785910cd8c45,dacf34962ba4,4eaf4f473625,28a601d1b897,8368ce4627c1,9865b5367b46,d63809b5403c,cd17768174a0,d59f3c87c383,101fd07979ed,4fe622300764,c0e15b2b21af,151bac47467e,94b0b4cfe205
+17	Stalled	Native Blackbox	0/20	tsp	test	stalled	a8f2e9c5df77,025f495c8abf,906dce8d6330,b062eaa59375,d2f14642241e,2d412a01c158,785910cd8c45,dacf34962ba4,4eaf4f473625,28a601d1b897,8368ce4627c1,9865b5367b46,d63809b5403c,cd17768174a0,d59f3c87c383,101fd07979ed,4fe622300764,c0e15b2b21af,151bac47467e,94b0b4cfe205
+17	Relative test regret	Native Blackbox	0.4549+-0.9334	tsp	test	mean	a8f2e9c5df77,025f495c8abf,906dce8d6330,b062eaa59375,d2f14642241e,2d412a01c158,785910cd8c45,dacf34962ba4,4eaf4f473625,28a601d1b897,8368ce4627c1,9865b5367b46,d63809b5403c,cd17768174a0,d59f3c87c383,101fd07979ed,4fe622300764,c0e15b2b21af,151bac47467e,94b0b4cfe205
+17	Collapsed	Blackbox + VSJ	0/20	tsp	test	collapsed	b9c3096f011c,79e7a2b20bc8,b3023b4cf104,fc42485d67d9,250db9387ec7,a96f9334b435,1741751e1231,087e9f928bfc,89f21eefba2f,ab6ee8f17caf,49dba40f0ef1,6ad2f418e2e2,6eb95d91287c,bb246c388cf6,e0b8be6d931c,cffaad8d23cd,cc87c9683af6,c4e69913dc3e,b95e047c7d30,834bd2e9011f
+17	Stalled	Blackbox + VSJ	1/20	tsp	test	stalled	b9c3096f011c,79e7a2b20bc8,b3023b4cf104,fc42485d67d9,250db9387ec7,a96f9334b435,1741751e1231,087e9f928bfc,89f21eefba2f,ab6ee8f17caf,49dba40f0ef1,6ad2f418e2e2,6eb95d91287c,bb246c388cf6,e0b8be6d931c,cffaad8d23cd,cc87c9683af6,c4e69913dc3e,b95e047c7d30,834bd2e9011f
+17	Relative test regret	Blackbox + VSJ	0.0030+-0.0135	tsp	test	mean	b9c3096f011c,79e7a2b20bc8,b3023b4cf104,fc42485d67d9,250db9387ec7,a96f9334b435,1741751e1231,087e9f928bfc,89f21eefba2f,ab6ee8f17caf,49dba40f0ef1,6ad2f418e2e2,6eb95d91287c,bb246c388cf6,e0b8be6d931c,cffaad8d23cd,cc87c9683af6,c4e69913dc3e,b95e047c7d30,834bd2e9011f
+17	Collapsed	Native SPO+	0/20	tsp	test	collapsed	eb4c9eec6a08,9223f91c5079,37a931ce43f9,cdaf03f1c62d,63e4dd8e3454,8b4fb9fe329c,d3fdaa22420c,f365ef8a1a3a,99dca5e58f1f,7d1399b652c3,79fbf1ec66f2,c09f4b5a6166,90bd78e55090,1dc37304cdfd,f0e230a73e87,c96609cc8130,1191cb17446c,6b57493be3ad,47ba71cba44a,1a2afc3641a4
+17	Stalled	Native SPO+	11/20	tsp	test	stalled	eb4c9eec6a08,9223f91c5079,37a931ce43f9,cdaf03f1c62d,63e4dd8e3454,8b4fb9fe329c,d3fdaa22420c,f365ef8a1a3a,99dca5e58f1f,7d1399b652c3,79fbf1ec66f2,c09f4b5a6166,90bd78e55090,1dc37304cdfd,f0e230a73e87,c96609cc8130,1191cb17446c,6b57493be3ad,47ba71cba44a,1a2afc3641a4
+17	Relative test regret	Native SPO+	0.0133+-0.0148	tsp	test	mean	eb4c9eec6a08,9223f91c5079,37a931ce43f9,cdaf03f1c62d,63e4dd8e3454,8b4fb9fe329c,d3fdaa22420c,f365ef8a1a3a,99dca5e58f1f,7d1399b652c3,79fbf1ec66f2,c09f4b5a6166,90bd78e55090,1dc37304cdfd,f0e230a73e87,c96609cc8130,1191cb17446c,6b57493be3ad,47ba71cba44a,1a2afc3641a4
+17	Collapsed	SPO+ + VSJ	0/20	tsp	test	collapsed	fe954b0f281c,ac49769547bc,677a1cf388ef,3e424071bb06,4dc5ba897453,d24ff23248a9,34c228ea8322,04d5f6d82ddb,95e43d454e1b,def74bf07311,3bdd4674a7f9,00c3436266a6,86fd94e2dc4d,01e020877080,b644a7f3a5c4,066d65bc44d1,4887d042fd72,1d5e17ddc944,de88efcf47af,f69a0b52ef03
+17	Stalled	SPO+ + VSJ	5/20	tsp	test	stalled	fe954b0f281c,ac49769547bc,677a1cf388ef,3e424071bb06,4dc5ba897453,d24ff23248a9,34c228ea8322,04d5f6d82ddb,95e43d454e1b,def74bf07311,3bdd4674a7f9,00c3436266a6,86fd94e2dc4d,01e020877080,b644a7f3a5c4,066d65bc44d1,4887d042fd72,1d5e17ddc944,de88efcf47af,f69a0b52ef03
+17	Relative test regret	SPO+ + VSJ	0.0065+-0.0129	tsp	test	mean	fe954b0f281c,ac49769547bc,677a1cf388ef,3e424071bb06,4dc5ba897453,d24ff23248a9,34c228ea8322,04d5f6d82ddb,95e43d454e1b,def74bf07311,3bdd4674a7f9,00c3436266a6,86fd94e2dc4d,01e020877080,b644a7f3a5c4,066d65bc44d1,4887d042fd72,1d5e17ddc944,de88efcf47af,f69a0b52ef03
 20	Matching	P | - I	0.2587+-0.0017	matching	test	mean	1cf61da0a350,7a9abe21f6a2,bd087a76e023,9e56709debcd,69602069a82b
 20	Matching	- Q_theta^-1	0.0046+-0.0012	matching	test	mean	fe223042bbc6,88733aa00d69,296d417bf9e1,2b2a7a48d189,8dc6f191975f
 20	Matching	- H_Ent^-1	0.0442+-0.0043	matching	test	mean	71f808384240,3f9ff8b6e076,204ce9ee14ca,734aef666f9b,e007f4f4c45e
@@ -42,27 +48,30 @@ table	column	row	printed	problem	split	kind	models
 20	Matching	H_Log	0.2038+-0.0173	matching	test	mean	df254d4a3de5,358874205652,9b10ba52f433,d4abf679895c,371d4da480f7
 20	Matching	Omega	0.1900+-0.0250	matching	test	mean	6f2aa5d1c663,5372a84ba289,e36b901ea784,66048498a91b,1172942145be
 20	Matching	I	0.0031+-0.0004	matching	test	mean	74fafee426bd,4d277cd2b7ad,26116153590a
-20	Matching	Omega_10^-3	0.0031+-0.0008	matching	test	mean	813ba4e0fb13,9e8abba6d0aa,67b383a1517e,65580252c7b6,abbb4e637738
-20	Matching	Omega_10^-2	0.0046+-0.0012	matching	test	mean	fe223042bbc6,88733aa00d69,296d417bf9e1,2b2a7a48d189,8dc6f191975f
-20	Matching	Omega_10^-1	0.0109+-0.0015	matching	test	mean	cd8416853de5,86aa338d11e7,159d4bcb343d,b9aa15b7ab78,f778da277bdb
-20	Matching	Omega_1	0.0177+-0.0013	matching	test	mean	1aa622436f15,b620e5ca161d,f84bfdadcfb5,6e830be7a9ba,3f886a61afa9
+20	Matching	Omega(10^-3)	0.0031+-0.0008	matching	test	mean	813ba4e0fb13,9e8abba6d0aa,67b383a1517e,65580252c7b6,abbb4e637738
+20	Matching	Omega(10^-2)	0.0046+-0.0012	matching	test	mean	fe223042bbc6,88733aa00d69,296d417bf9e1,2b2a7a48d189,8dc6f191975f
+20	Matching	Omega(10^-1)	0.0109+-0.0015	matching	test	mean	cd8416853de5,86aa338d11e7,159d4bcb343d,b9aa15b7ab78,f778da277bdb
+20	Matching	Omega(1)	0.0177+-0.0013	matching	test	mean	1aa622436f15,b620e5ca161d,f84bfdadcfb5,6e830be7a9ba,3f886a61afa9
 23	TSP	Identity Update | - I | I	0.2690+-0.1276	tsp	val	mean	c814b48cc5d6,355192f0e962
 23	Matching	Identity Update | - I | I	0.2781+-0.0000	matching	val	mean	6e7cb80d7811,cf7c3b8677a7,6ae8b4f5d2f2
-23	Matching	quadhookrightarrow VSJ reproduction | - I | I	0.2781+-0.0000	matching	val	mean	83e6ddc619e9,cf7c3b8677a7,6ae8b4f5d2f2
+23	Matching	VSJ reproduction | - I | I	0.2781+-0.0000	matching	val	mean	83e6ddc619e9,cf7c3b8677a7,6ae8b4f5d2f2
 23	Matching	SparseMAP | -tau^-1 I | tau I | I	0.0030+-0.0012	matching	val	mean	8501ea24b1e3,c075c70180e5,b47ac1e673de
-23	Matching	quadhookrightarrow VSJ reproduction | -tau^-1 I | tau I | I	0.0027+-0.0010	matching	val	mean	005e8d90ce4b,2d35c482f1ae,ec362db6ac3e
+23	Matching	VSJ reproduction | -tau^-1 I | tau I | I	0.0027+-0.0010	matching	val	mean	005e8d90ce4b,2d35c482f1ae,ec362db6ac3e
 23	TSP	OptNet | - Q_theta^-1 | Q_theta | I	0.2605+-0.0731	tsp	val	mean	33c07787f409,a65cee1f17de,471a7cab9966
 23	Matching	OptNet | - Q_theta^-1 | Q_theta | I	0.0029+-0.0005	matching	val	mean	bb470e893759,3656c10e98c3,1fa0f9a4e3bd
-23	TSP	quadhookrightarrow VSJ reproduction | - Q_theta^-1 | Q_theta | I	0.2685+-0.0033	tsp	val	mean	ee423f045070,d08ce1dfe204,107df0db37b2
-23	Matching	quadhookrightarrow VSJ reproduction | - Q_theta^-1 | Q_theta | I	0.0029+-0.0004	matching	val	mean	74fafee426bd,4d277cd2b7ad,26116153590a
+23	TSP	VSJ reproduction | - Q_theta^-1 | Q_theta | I	0.2685+-0.0033	tsp	val	mean	ee423f045070,d08ce1dfe204,107df0db37b2
+23	Matching	VSJ reproduction | - Q_theta^-1 | Q_theta | I	0.0029+-0.0004	matching	val	mean	74fafee426bd,4d277cd2b7ad,26116153590a
 23	TSP	Entropy-KKT | - H_Ent^-1 | H_Ent | I	0.1873+-0.0130	tsp	val	mean	994fda306353,d70976b7586f,ea6a20ab6f18
 23	Matching	Entropy-KKT | - H_Ent^-1 | H_Ent | I	0.0061+-0.0017	matching	val	mean	0a1bef610b75,7ec8d0c2865a,ed0bc15b9614
-23	TSP	quadhookrightarrow VSJ reproduction | - H_Ent^-1 | H_Ent | I	0.1767+-0.0053	tsp	val	mean	813206cfc371,8ef8fe93a90d,50d45df160d0
-23	Matching	quadhookrightarrow VSJ reproduction | - H_Ent^-1 | H_Ent | I	0.0060+-0.0022	matching	val	mean	57b6ef762c30,67d9129d0e04,08c9177c12ad
+23	TSP	VSJ reproduction | - H_Ent^-1 | H_Ent | I	0.1767+-0.0053	tsp	val	mean	813206cfc371,8ef8fe93a90d,50d45df160d0
+23	Matching	VSJ reproduction | - H_Ent^-1 | H_Ent | I	0.0060+-0.0022	matching	val	mean	57b6ef762c30,67d9129d0e04,08c9177c12ad
 23	TSP	Log-barrier KKT | - H_Log^-1 | H_Log | I	0.1960+-0.0108	tsp	val	mean	b632ad763aa1,a52759109378,915c306b8273
 23	Matching	Log-barrier KKT | - H_Log^-1 | H_Log | I	0.0122+-0.0022	matching	val	mean	620d0f60b831,244ede8c461c,df8db11478af
-23	TSP	quadhookrightarrow VSJ reproduction | - H_Log^-1 | H_Log | I	0.2115+-0.0097	tsp	val	mean	e93538cb417c,278fad625873,de4d670cee81
-23	Matching	quadhookrightarrow VSJ reproduction | - H_Log^-1 | H_Log | I	0.0133+-0.0015	matching	val	mean	f070865e2afc,9e63d0092518,de5a78415513
+23	TSP	VSJ reproduction | - H_Log^-1 | H_Log | I	0.2115+-0.0097	tsp	val	mean	e93538cb417c,278fad625873,de4d670cee81
+23	Matching	VSJ reproduction | - H_Log^-1 | H_Log | I	0.0133+-0.0015	matching	val	mean	f070865e2afc,9e63d0092518,de5a78415513
+23	TSP	VSJ reproduction | - I | I	0.3029+-0.1148	tsp	val	mean	table2_mu10/tsp/1_STE_vsj_seed0,table2_mu10/tsp/1_STE_vsj_seed1,table2_mu10/tsp/1_STE_vsj_seed2
+23	TSP	SparseMAP | -tau^-1 I | tau I | I	0.1668+-0.0046	tsp	val	mean	table2_mu10/tsp/2_Sparsemax_vendor_seed0,table2_mu10/tsp/2_Sparsemax_vendor_seed1,table2_mu10/tsp/2_Sparsemax_vendor_seed2
+23	TSP	VSJ reproduction | -tau^-1 I | tau I | I	0.1655+-0.0018	tsp	val	mean	table2_mu10/tsp/2_Sparsemax_vsj_seed0,table2_mu10/tsp/2_Sparsemax_vsj_seed1,table2_mu10/tsp/2_Sparsemax_vsj_seed2
 24	TSP	VSJ | - Q_theta^-1 | --	0.1839+-0.0137	tsp	val	mean	f4a6dc62edee,bc634f66d726,42cfb3c62b68
 24	Matching	VSJ | - Q_theta^-1 | --	0.1896+-0.0281	matching	val	mean	6f2aa5d1c663,5372a84ba289,e36b901ea784,66048498a91b,1172942145be
 24	TSP	VSJ | - H_Ent^-1 | --	0.1690+-0.0651	tsp	val	mean	0def44849584,aa4d72dcd3fe,8388beef64e8
@@ -205,6 +214,7 @@ table	column	row	printed	problem	split	kind	models
 24	Matching	VSJ | - H_Log^-1 | H_Log | Omega(10^-1)	0.0132+-0.0015	matching	val	mean	cf2b23ff9e59,36e8feabc8da,852a529bd3fb,4de9a819458d,35724df0cab5
 24	TSP	VSJ | - H_Log^-1 | H_Log | Omega(1)	0.2091+-0.0071	tsp	val	mean	9e66e6f253aa,5f4386df9908,ad3aa43fdf02
 24	Matching	VSJ | - H_Log^-1 | H_Log | Omega(1)	0.0132+-0.0017	matching	val	mean	eab7103a2c16,87c38ede808e,72c5bad3dcd8,8794e65cf849,9d3506ee07c2
+24	TSP	VSJ | - Q_theta^-1 | Q_theta | Omega(10^-2)	0.1001+-0.0065	tsp	val	mean	panelbc/tsp_qtheta/C_Q5_pT_mT_oa0.01_seed0,panelbc/tsp_qtheta/C_Q5_pT_mT_oa0.01_seed1,panelbc/tsp_qtheta/C_Q5_pT_mT_oa0.01_seed2
 25	TSP	Native SPO+ | native SPO+ | -- | --	0.0072+-0.0125	tsp	val	mean	eb4c9eec6a08,9223f91c5079,37a931ce43f9
 25	Matching	Native SPO+ | native SPO+ | -- | --	0.0000+-0.0000	matching	val	mean	b832972f1262,9960985e4d62,08198745b0ea
 25	TSP	SPO+ + VSJ | native SPO+ | I	0.0072+-0.0125	tsp	val	mean	eb4c9eec6a08,9223f91c5079,37a931ce43f9

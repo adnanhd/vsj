@@ -75,14 +75,16 @@ The README of each folder lists the command for every table row.
 was accepted, the folder, the row and the split it comes from. For example, the line
 
 ```
-24	Matching	VSJ | - H_Ent^-1 | I | Omega(1)	0.0469+-0.0033	matching	P-H_Ent_M-I_O-1	val	0.0469+-0.0034	3c0fef776cb0,899d3a02d67b
+24	Matching	VSJ | - H_Ent^-1 | I | Omega(1)	0.0469+-0.0033	matching	P-H_Ent_M-I_O-1	val	0.0469+-0.0034	3c0fef776cb0,899d3a02d67b	0.0469+-0.0033
 ```
 
 is trained by `python run_rows.py --data $DATA --rows P-H_Ent_M-I_O-1` in `matching/`, and `make_table.py` prints its
 validation regret. In `knapsack/` the row `vsj/L1` is `--table vsj --rows L1`; in `portfolio/` the row is the cell name
 for `--cells`; in `pear/` it is the task and the arm. A line with two rows is their difference. The column `value` is what
 our runs of this repository gave, or the score of the saved models where the number was checked that way, and `runs` holds
-their ids in our records; `-` stands where a run has not ended. The numbers of Tables 5 and 10 were printed from runs on
+their ids in our records; `-` stands where a run has not ended. The column `recorded` is the number that the regrets
+logged by the paper's own runs give, printed by `python saved_models/make_table.py`; `-` stands where these runs are not
+listed there. The numbers of Tables 5 and 10 were printed from runs on
 another cluster. The scores of the saved TSP models depend on the CPU and differ from the printed ones by at most 0.0105
 (`saved_models/README.md`).
 

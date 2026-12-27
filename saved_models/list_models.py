@@ -16,7 +16,8 @@ def main():
     with open(os.path.join(HERE, "numbers.tsv")) as file:
         rows = [row for row in csv.DictReader(file, delimiter="\t", quoting=csv.QUOTE_NONE)
                 if (row["problem"], row["split"]) == (args.problem, args.split)]
-    for name in sorted({name for row in rows for name in row["models"].split(",")}):
+    names = {name for row in rows for group in row["models"].split(";") for name in group.split(",")}
+    for name in sorted(name for name in names if "/" not in name):  # a run whose model is not in the archive has a folder name
         print(f"{args.problem}/{name}.pt")
 
 
