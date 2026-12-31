@@ -58,21 +58,22 @@ log = logging.getLogger(__name__)
 REGRET_TAU = 1e-10
 
 
-def batch_solve(solver, y, relaxation=False):
+def batch_solve(solver, y, relaxation=False, scale_by_best=False):
     sol = []
     for i in range(len(y)):
-        sol.append(solver.solution_fromtorch(y[i]).reshape(1, -1))
+        sol.append(solver.solution_fromtorch(y[i], scale_by_best).reshape(1, -1))
     return torch.cat(sol, 0).double()
 
 
-def _regret_parts(solver, y_hat, y_true, sol_true, minimize=False):
+def _regret_parts(solver, y_hat, y_true, sol_true, minimize=False,
+                  scale_by_best=False):
     """(numerator, denominator) of the paper's per-instance ratio.
 
     numerator   = sigma (c . s(chat) - c . s*),  sigma = +1 minimise / -1 maximise
     denominator = c . s*   (SIGNED here; the caller takes |.|)
     """
     mm = 1 if minimize else -1
-    sol_hat = batch_solve(solver, y_hat)
+    sol_hat = batch_solve(solver, y_hat, scale_by_best=scale_by_best)
     numerator = (mm * (sol_hat - sol_true) * y_true).sum(1)
     denominator = (sol_true * y_true).sum(1)
     return numerator, denominator
@@ -126,7 +127,7 @@ def regret_fn(solver, y_hat, y_true, sol_true, minimize=False, tau=REGRET_TAU,
 def abs_regret_list(solver, y_hat, y_true, sol_true, minimize=False):
     """Unnormalised suboptimality, every instance -- no denominator, no filter."""
     numerator, _ = _regret_parts(solver, y_hat, y_true, sol_true,
-                                 minimize=minimize)
+                                 minimize=minimize, scale_by_best=True)
     return numerator
 
 

@@ -34,9 +34,10 @@ class gurobi_portfolio_solver:
                 "PREDOPT_PORTFOLIO_BUDGET must be 'le' or 'eq', got %r" % _budget)
 
         model.addConstr(x @ cov @ x <= gamma, "2")
+        self.may_abstain = _budget == "le"
         self.model = model
         self.x = x
-    def solve(self, price):
+    def solve(self, price, scale_by_best=False):
         model = self.model
         x =  self.x
 
@@ -56,7 +57,16 @@ class gurobi_portfolio_solver:
         # and rejected: it raises "Optimal Solution not found" on the training
         # data and took down every cell of the sweep.
         price = np.asarray(price, dtype=np.float64)
-        _scale = np.abs(price).max()
+        _scale, _best = np.abs(price).max(), price.max()
+        # A best return far below the largest loss is lost in Gurobi's 1e-6
+        # tolerance. The absolute regret, the number of the paper's tables, is
+        # scored with scale_by_best=True: the objective is then scaled by the best
+        # return. Training and the learning rate schedule keep the plain scale.
+        if scale_by_best:
+            if _best <= 0 and self.may_abstain:
+                return np.zeros(self.n_stocks)  # x = 0 is feasible and no x earns more
+            if 0 < _best < 1e-2 * _scale:
+                _scale = _best
         if _scale > 0:
             price = price / _scale
 
@@ -69,13 +79,13 @@ class gurobi_portfolio_solver:
             return sol
         else:
             raise Exception("Optimal Solution not found")   
-    def solution_fromtorch(self, y_torch):
+    def solution_fromtorch(self, y_torch, scale_by_best=False):
         if y_torch.dim()==1:
-            return torch.from_numpy(self.solve( y_torch.detach().numpy())).float()
+            return torch.from_numpy(self.solve( y_torch.detach().numpy(), scale_by_best)).float()
         else:
             solutions = []
             for ii in range(len(y_torch)):
-                solutions.append(torch.from_numpy(self.solve( y_torch[ii].detach().numpy())).float())
+                solutions.append(torch.from_numpy(self.solve( y_torch[ii].detach().numpy(), scale_by_best)).float())
             return torch.stack(solutions)
 
 import cvxpy as cp

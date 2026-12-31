@@ -47,8 +47,8 @@ table	column	row	printed	folder	rows	split	value	runs	recorded
 3	Delta native	Portfolio Optimisation | SparseMAP (- I) | (tau I, I)	0.0000	portfolio	predopt/Portfolio/deg16_noise2/EbR-QP/alpha-symmetric_mu-10_omu-0.1_metric-qp_omeq-1_omub-1_partition-1/lr0.05_loss-regret predopt/Portfolio/deg16_noise2/Sparsemax/default/lr0.05_loss-regret	test	0.0000	801b25c2c77b,28d7afa64801	-
 3	Native	OptNet (- Q_theta^-1)	0.0007+-0.0000	portfolio	predopt/Portfolio/deg16_noise2/OptNet/default/lr0.05_loss-regret	test	0.0007+-0.0000	600aee488e5f	-
 3	Bare prior	OptNet (- Q_theta^-1)	0.0495+-0.0068	portfolio	predopt_qtheta/Portfolio/deg16_noise2/EbR-PanelBC/prior-Q_metric-Q_omeq-0_omub-0_omu-0.1_mu-10/lr0.05_loss-regret	test	0.0495+-0.0068	0f6190559fae	-
-3	Validation-selected VSJ	OptNet (- Q_theta^-1)	0.0011+-0.0008	portfolio	predopt_qtheta/Portfolio/deg16_noise2/EbROptNet/alpha-symmetric_mu-1_omu-0.1_metric-none_omeq-1_omub-1_partition-1/lr0.05_loss-regret	test	0.0011+-0.0008	1f703253a070	-
-3	Delta native	OptNet (- Q_theta^-1) | ( Q_theta, I)	+0.0004	portfolio	predopt_qtheta/Portfolio/deg16_noise2/EbROptNet/alpha-symmetric_mu-1_omu-0.1_metric-none_omeq-1_omub-1_partition-1/lr0.05_loss-regret predopt/Portfolio/deg16_noise2/OptNet/default/lr0.05_loss-regret	test	+0.0004	1f703253a070,600aee488e5f	-
+3	Validation-selected VSJ	OptNet (- Q_theta^-1)	0.0007+-0.0000	portfolio	predopt_qtheta/Portfolio/deg16_noise2/EbROptNet/alpha-symmetric_mu-1_omu-0.1_metric-none_omeq-1_omub-1_partition-1/lr0.05_loss-regret	test	0.0007+-0.0000	1f703253a070	-
+3	Delta native	OptNet (- Q_theta^-1) | ( Q_theta, I)	0.0000	portfolio	predopt_qtheta/Portfolio/deg16_noise2/EbROptNet/alpha-symmetric_mu-1_omu-0.1_metric-none_omeq-1_omub-1_partition-1/lr0.05_loss-regret predopt/Portfolio/deg16_noise2/OptNet/default/lr0.05_loss-regret	test	0.0000	1f703253a070,600aee488e5f	-
 3	Native	Entropy-KKT (- H_Ent^-1)	0.0575+-0.0010	portfolio	predopt/Portfolio/deg16_noise2/EntropyReg/default/lr0.05_loss-regret	test	0.0575+-0.0010	8bea9c45b7b2	-
 3	Bare prior	Entropy-KKT (- H_Ent^-1)	0.0007+-0.0000	portfolio	predopt/Portfolio/deg16_noise2/EbR-PanelBC/prior-H_Ent_metric-H_Ent_omeq-0_omub-0_omu-0.1_mu-10/lr0.05_loss-regret	test	0.0007+-0.0000	c2d608075ccd	-
 3	Validation-selected VSJ	Entropy-KKT (- H_Ent^-1)	0.0007+-0.0000	portfolio	predopt/Portfolio/deg16_noise2/EbR-PanelBC/prior-H_Ent_metric-H_Ent_omeq-0_omub-0_omu-0.1_mu-10/lr0.05_loss-regret	test	0.0007+-0.0000	c2d608075ccd	-
@@ -168,7 +168,7 @@ table	column	row	printed	folder	rows	split	value	runs	recorded
 11	Log-barrier KKT	Portfolio | Native	0.0936+-0.0041	portfolio	predopt/Portfolio/deg16_noise2/LogBarrier/default/lr0.05_loss-regret	test	0.0936+-0.0041	a7f729b85b7d	-
 11	Identity Update	Matched VSJ	0.0204+-0.0001	portfolio	predopt/Portfolio/deg16_noise2/EbR-LP/alpha-symmetric_mu-1_omu-0.1_metric-lp_omeq-0_omub-0_partition-1/lr0.05_loss-regret	test	0.0204+-0.0001	8f40d42ceeb2	-
 11	SparseMAP	Matched VSJ	0.0007+-0.0000	portfolio	predopt/Portfolio/deg16_noise2/EbR-QP/alpha-symmetric_mu-10_omu-0.1_metric-qp_omeq-1_omub-1_partition-1/lr0.05_loss-regret	test	0.0007+-0.0000	801b25c2c77b	-
-11	OptNet	Matched VSJ	0.0011+-0.0008	portfolio	predopt_qtheta/Portfolio/deg16_noise2/EbROptNet/alpha-symmetric_mu-1_omu-0.1_metric-none_omeq-1_omub-1_partition-1/lr0.05_loss-regret	test	0.0011+-0.0008	1f703253a070	-
+11	OptNet	Matched VSJ	0.0007+-0.0000	portfolio	predopt_qtheta/Portfolio/deg16_noise2/EbROptNet/alpha-symmetric_mu-1_omu-0.1_metric-none_omeq-1_omub-1_partition-1/lr0.05_loss-regret	test	0.0007+-0.0000	1f703253a070	-
 11	Entropy-KKT	Matched VSJ	0.0575+-0.0010	portfolio	predopt/Portfolio/deg16_noise2/EbR-Ent/alpha-symmetric_mu-10_omu-0.1_metric-entropy_omeq-1_omub-1_partition-1/lr0.05_loss-regret	test	0.0575+-0.0010	7f8c0f653f04	-
 11	Log-barrier KKT	Matched VSJ	0.0965+-0.0040	portfolio	predopt/Portfolio/deg16_noise2/EbR-Log/alpha-symmetric_mu-10_omu-0.1_metric-log_barrier_omeq-1_omub-1_partition-1/lr0.05_loss-regret	test	0.0965+-0.0040	4f872b3bf448	-
 12	e_spec	d predopt textttSTElayer | One eight-dimensional shortest-path state; the signed-identity Jacobian is cost-independent.	0	operators	check_operators.py	-	0	56296da26acb	-
@@ -334,7 +334,7 @@ table	column	row	printed	folder	rows	split	value	runs	recorded
 20	Portfolio	Omega	0.0495+-0.0068	portfolio	predopt_qtheta/Portfolio/deg16_noise2/EbR-PanelBC/prior-Q_metric-Q_omeq-0_omub-0_omu-0.1_mu-10/lr0.05_loss-regret	test	0.0495+-0.0068	0f6190559fae	-
 20	Knapsack	I	0.0721+-0.0153	knapsack	vsj/R3	test	0.0721+-0.0153	8490a09f5326	-
 20	Matching	I	0.0031+-0.0004	matching	R3	test	0.0031+-0.0004	57341c205b90,2b2f5f416498,56b137a0afc3	0.0031+-0.0004
-20	Portfolio	I	0.0011+-0.0008	portfolio	predopt_qtheta/Portfolio/deg16_noise2/EbROptNet/alpha-symmetric_mu-1_omu-0.1_metric-none_omeq-1_omub-1_partition-1/lr0.05_loss-regret	test	0.0011+-0.0008	1f703253a070	-
+20	Portfolio	I	0.0007+-0.0000	portfolio	predopt_qtheta/Portfolio/deg16_noise2/EbROptNet/alpha-symmetric_mu-1_omu-0.1_metric-none_omeq-1_omub-1_partition-1/lr0.05_loss-regret	test	0.0007+-0.0000	1f703253a070	-
 20	Knapsack	Omega(10^-3)	0.0737+-0.0190	knapsack	vsj/Q5.1	test	0.0737+-0.0190	723506abe21b	-
 20	Matching	Omega(10^-3)	0.0031+-0.0008	matching	P-Q_M-Q_O-0.001	test	0.0031+-0.0008	-	0.0031+-0.0008
 20	Portfolio	Omega(10^-3)	0.0295+-0.0006	portfolio	predopt_qtheta/Portfolio/deg16_noise2/EbR-PanelBC/prior-Q_metric-Q_omeq-1_omub-cert_omu-0.001_mu-10/lr0.05_loss-regret	test	0.0295+-0.0006	42e02f1f4577	-
@@ -374,7 +374,7 @@ table	column	row	printed	folder	rows	split	value	runs	recorded
 23	Knapsack	VSJ reproduction | - Q_theta^-1 | Q_theta | I	0.0775+-0.0242	knapsack	vsj/R3	val	0.0775+-0.0242	8490a09f5326	-
 23	TSP	VSJ reproduction | - Q_theta^-1 | Q_theta | I	0.2685+-0.0033	tsp	R3	val	0.2701+-0.0046	f6eea9f51687,01783bca8672,73c7e669fec8	0.2685+-0.0033
 23	Matching	VSJ reproduction | - Q_theta^-1 | Q_theta | I	0.0029+-0.0004	matching	R3	val	0.0029+-0.0004	f3bf4624c426,934a0c03cabd,b7420b7637fb	0.0029+-0.0004
-23	Portfolio	VSJ reproduction | - Q_theta^-1 | Q_theta | I	0.0010+-0.0007	portfolio	predopt_qtheta/Portfolio/deg16_noise2/EbROptNet/alpha-symmetric_mu-1_omu-0.1_metric-none_omeq-1_omub-1_partition-1/lr0.05_loss-regret	val	0.0010+-0.0007	1f703253a070	-
+23	Portfolio	VSJ reproduction | - Q_theta^-1 | Q_theta | I	0.0007+-0.0001	portfolio	predopt_qtheta/Portfolio/deg16_noise2/EbROptNet/alpha-symmetric_mu-1_omu-0.1_metric-none_omeq-1_omub-1_partition-1/lr0.05_loss-regret	val	0.0007+-0.0001	1f703253a070	-
 23	Knapsack	Entropy-KKT | - H_Ent^-1 | H_Ent | I	0.0554+-0.0058	knapsack	vsj/B4	val	0.0554+-0.0058	c7f4a64237f9	-
 23	TSP	Entropy-KKT | - H_Ent^-1 | H_Ent | I	0.1873+-0.0130	tsp	B4	val	0.1873+-0.0130	328a627ecf72,bc7de9d75eb4,6cc2cfa8bbee	0.1873+-0.0130
 23	Matching	Entropy-KKT | - H_Ent^-1 | H_Ent | I	0.0061+-0.0017	matching	entropy-mu10	val	0.0061+-0.0017	0a4d9bddcafd,251eaa806b01	0.0061+-0.0017
