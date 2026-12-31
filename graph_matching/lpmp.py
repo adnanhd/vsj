@@ -5,7 +5,7 @@ import numpy as np
 import torch
 from bindings import graph_matching_py as gm
 
-import vsj
+import lpmp_vsj
 
 LAMBDA = 80.0
 ARGS = ["tmp", "-v 0", "--timeout 1000", "--primalComputationInterval 10", "--maxIter 100"]
@@ -64,8 +64,8 @@ class Matching(torch.autograd.Function):
                 grads_u.append(-(as_tensor(assigned) - as_tensor(moved)) / (LAMBDA + 1e-8))
                 grads_q.append(-(as_tensor(paid) - as_tensor(moved_paid)) / (LAMBDA + 1e-8))
                 continue
-            gu, gq = vsj.correct(as_tensor(assigned).to(torch.float64), as_tensor(moved).to(torch.float64),
-                                 LAMBDA, q.detach().to(torch.float64), el.long(), er.long(), state, ctx.mu)
+            gu, gq = lpmp_vsj.correct(as_tensor(assigned).to(torch.float64), as_tensor(moved).to(torch.float64),
+                                      LAMBDA, q.detach().to(torch.float64), el.long(), er.long(), state, ctx.mu)
             grads_u.append(gu.to(u.dtype))
             grads_q.append(gq.to(q.dtype))
         return (None, None, *grads_u, *grads_q)

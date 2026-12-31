@@ -7,10 +7,15 @@ weighted adaptively, gamma_k = lambda_k / (r_k + mu), lambda_k read off LPMP's d
 one of the paper's squared-loss runs: x (ns*nt assignments), the left unaries (ns*(nt+1)) and right unaries
 (nt*(ns+1)) of LPMP's two MRFs with their non-assignment label, and one (nt+1)^2 pairwise block per directed edge of
 the left graph. The Schur system is solved by Jacobi-preconditioned conjugate gradients to an absolute residual of
-1e-4 in at most min(500, rows) iterations, as in those runs."""
+1e-4 in at most min(500, rows) iterations, as in those runs; the projection is vsj.layers.vsj.params.sparse."""
+import sys
+from pathlib import Path
+
 import torch
 
-CG_TOL, CG_ITERS = 1e-4, 500
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # the vsj library
+
+from vsj.layers.vsj.params.sparse import SparseRows, sparse_projected_covector  # noqa: E402
 
 
 def lifted_point(s, el):
@@ -103,49 +108,6 @@ def wall_duals(state, ns, nt, el):
     return lam_ub, torch.cat(lows), torch.cat(highs)
 
 
-class Walls:
-    """The kept rows F: sparse structural rows, then signed unit rows of box faces; d their relaxation 1 / gamma."""
-
-    def __init__(self, rows, box_idx, box_sign, d):
-        self.rows, self.rows_t, self.box_idx, self.box_sign, self.d = rows, rows.t().coalesce(), box_idx, box_sign, d
-
-    def mv(self, v):
-        """F v."""
-        return torch.cat([torch.sparse.mm(self.rows, v.unsqueeze(1)).squeeze(1), self.box_sign * v[self.box_idx]])
-
-    def rmv(self, u):
-        """F^T u."""
-        k = self.rows.shape[0]
-        out = torch.sparse.mm(self.rows_t, u[:k].unsqueeze(1)).squeeze(1)
-        return out.index_add_(0, self.box_idx, self.box_sign * u[k:])
-
-    def schur_diagonal(self, minv):
-        """diag(F M^-1 F^T + D)."""
-        idx, vals = self.rows.indices(), self.rows.values()
-        head = torch.zeros(self.rows.shape[0], dtype=vals.dtype, device=vals.device)
-        head.index_add_(0, idx[0], minv[idx[1]] * vals * vals)
-        return torch.cat([head, minv[self.box_idx]]) + self.d
-
-
-def conjugate_gradients(matvec, b, precond):
-    """Jacobi-preconditioned conjugate gradients, stopped at |r|_inf <= CG_TOL or after min(CG_ITERS, len(b)) steps."""
-    x, r = torch.zeros_like(b), b.clone()
-    z = precond * r
-    p, rz = z.clone(), r @ z
-    for _ in range(min(CG_ITERS, b.shape[0])):
-        if float(r.abs().max()) <= CG_TOL:
-            break
-        sp = matvec(p)
-        alpha = rz / (p @ sp).clamp_min(1e-300)
-        x = x + alpha * p
-        r = r - alpha * sp
-        z = precond * r
-        rz_next = r @ z
-        p = z + (rz_next / rz.clamp_min(1e-300)) * p
-        rz = rz_next
-    return x
-
-
 def walls(point, ns, nt, el, state, mu):
     """F and D at the solver's solution: every equality with d = 0, and every matching inequality and box face with a
     nonzero multiplier, normalized to a unit row, with d = (r + mu) / lambda."""
@@ -171,7 +133,7 @@ def walls(point, ns, nt, el, state, mu):
     lo, hi = keep_lo.nonzero(as_tuple=True)[0], keep_hi.nonzero(as_tuple=True)[0]
     sign = torch.cat([-torch.ones_like(lo, dtype=point.dtype), torch.ones_like(hi, dtype=point.dtype)])
     d = torch.cat([torch.zeros(equalities.shape[0], dtype=point.dtype, device=point.device), d_rows, d_box])
-    return Walls(rows, torch.cat([lo, hi]), sign, d)
+    return SparseRows(rows, torch.cat([lo, hi]), sign, d)
 
 
 def correct(s, s_moved, lam, quadratic, el, er, state, mu):
@@ -182,9 +144,7 @@ def correct(s, s_moved, lam, quadratic, el, er, state, mu):
     g = -(point - lifted_point(s_moved, el)) / (lam + 1e-8)
     f = walls(point, ns, nt, el, state, mu)
     minv = 1.0 / q_diagonal(quadratic, el, er, ns, nt, point.shape[0]).clamp_min(1e-30)
-    x = conjugate_gradients(lambda p: f.mv(minv * f.rmv(p)) + f.d * p, f.mv(g),
-                            1.0 / f.schur_diagonal(minv).clamp_min(1e-30))
-    out = g - minv * f.rmv(x)
+    out = sparse_projected_covector(g, minv, f)
     slots = ns * nt + ns * (nt + 1) + nt * (ns + 1) + torch.arange(el.shape[1], device=el.device).unsqueeze(1) * (
         (nt + 1) * (nt + 1)) + (er[0] * (nt + 1) + er[1]).unsqueeze(0)
     return out[:ns * nt].reshape(ns, nt), out[slots.reshape(-1)].reshape(el.shape[1], er.shape[1])

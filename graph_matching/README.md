@@ -85,7 +85,8 @@ of 1e-4 in at most 500 steps.
 ### Files
 
 - `data.py`: Pascal VOC pairs, Delaunay graphs and batches; the random draws follow BB-GM's order.
-- `model.py`: the network. `lpmp.py`: the LPMP layer and Blackbox's update. `vsj.py`: the VSJ correction of that update.
+- `model.py`: the network. `lpmp.py`: the LPMP layer and Blackbox's update. `lpmp_vsj.py`: the VSJ correction of that
+  update, with the projection of the library in `../vsj`.
 - `train.py`: training and test of one run. `run_rows.py`, `make_table.py`, `gm_rows.json`: the rows of Table 15.
 
 ### Third-party code

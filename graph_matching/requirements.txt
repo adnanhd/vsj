@@ -7,3 +7,8 @@ numpy==1.26.4
 scipy==1.15.3
 pillow==9.5.0
 setuptools==69.5.1
+# the vsj library
+cvxpy==1.7.5
+highspy==1.15.1
+osqp==1.1.3
+pydantic==2.13.4
