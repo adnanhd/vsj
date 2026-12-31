@@ -2,7 +2,7 @@
 
 This repository is the official implementation of
 [Variational Surrogate Jacobians: A Framework for Constrained Gradient Propagation](https://openreview.net/forum?id=7VGMLbOJSr)
-(ICLR 2027).
+(ICLR 2027). Project page: [adnanhd.github.io/projects/vsj](https://adnanhd.github.io/projects/vsj/).
 
 VSJ builds the backward pass of an optimization layer from three choices: a prior Jacobian, a metric, and the weights of
 the constraints. Established backward rules are particular choices; others can be selected on validation data.
@@ -116,6 +116,10 @@ The scripts of `pear/` score the validation-selected model of each run on the te
 
 [`tsp/models/`](tsp/models) holds the seed-0 predictor of the selected VSJ rows of Tables 3 and 4 on the TSP;
 [`tsp/README.md`](tsp/README.md) lists their test regret.
+
+The release [`models-2026-12-31`](https://github.com/adnanhd/vsj/releases/tag/models-2026-12-31) holds 332 predictors
+trained with this code, 97 for the TSP and 235 for the 4x4 matching. Its `models.tsv` lists the table, the setting, the
+seed, the regret and the commit of each; `evaluate.py` of `tsp/` and `matching/` scores them.
 
 ## Results
 
