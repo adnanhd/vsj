@@ -580,7 +580,7 @@ class QP(Program):
 
 _INTEGER_QP_MESSAGE = (
     "{cls} requires a MIP-capable QP backend (Gurobi or SCIP). "
-    + "Install with `pip install -e .[gurobi]` or `pip install -e .[scip]`. "
+    + "Install with `pip install gurobipy` or `pip install pyscipopt`. "
     + "scipy.optimize.minimize and qpth do not solve integer quadratic "
     + "programs."
 )

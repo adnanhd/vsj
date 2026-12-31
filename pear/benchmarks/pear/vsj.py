@@ -19,6 +19,7 @@ import torch
 from torch import nn
 from torch.autograd.function import once_differentiable
 
+import benchmarks.pear.library  # noqa: F401  (the vsj library)
 from vsj import Program
 from vsj.layers.vsj.autograd import VSJLayerFnv1
 from vsj.layers.vsj.configuration import VSJConfiguration

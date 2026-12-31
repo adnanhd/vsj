@@ -19,7 +19,7 @@ seciliyordu. Ikisi de duzeltildi.
 from typing import Callable, Optional
 
 import numpy as np
-from effect_by_residual.programs.base import goal_sign
+from vsj.programs.base import goal_sign
 
 
 def _vec(s_star) -> np.ndarray:

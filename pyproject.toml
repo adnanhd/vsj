@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "vsj"
+version = "0.1.0"
+description = "Variational Surrogate Jacobians: backward passes of optimization layers from a prior, a metric and constraint weights"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE", "vsj/vendor/intopt/LICENSE"]
+requires-python = ">=3.10"
+dependencies = [
+    "torch>=2.0",
+    "numpy>=1.26",
+    "scipy>=1.15",
+    "cvxpy>=1.7",
+    "highspy>=1.15",
+    "osqp>=1.0.5",
+    "pydantic>=2.13",
+    "typing-extensions>=4.12",
+]
+
+[project.optional-dependencies]
+native = ["cvxpylayers>=0.1.9", "qpth>=0.0.18"]
+
+[project.urls]
+Paper = "https://openreview.net/forum?id=7VGMLbOJSr"
+Repository = "https://github.com/adnanhd/vsj"
+
+[tool.setuptools.packages.find]
+include = ["vsj", "vsj.*"]
+
+[tool.setuptools.package-data]
+vsj = ["py.typed"]

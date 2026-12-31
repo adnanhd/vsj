@@ -91,6 +91,15 @@ class PNormLP(Program):
     ``b_eq``, ``A_ub``, ``b_ub``, ``bounds``, ``goal``. ``mu`` is the penalty
     weight (the vendor's ``mu``), and it is also what :meth:`metric` adds to make
     the curvature invertible -- see the module docstring.
+
+    ``mu = 0`` is accepted only together with the ellipsoid ``Q_soc`` /
+    ``gamma_soc``: there is no norm term then, and the program is the LP with the
+    risk cone, ``max c^T x`` over the linear rows and ``x^T Q x <= gamma`` -- the
+    program predopt's Portfolio vendors solve (Gurobi, exact_solver). Its
+    curvature is the cone's own ``2 lambda Q`` (:meth:`metric`) and its
+    certificate the linear rows plus the cone's tangent ``2 Q s*``
+    (:meth:`tangent_rows`). Without the cone ``mu = 0`` would be a plain LP with
+    nothing to curve it, and :class:`~..lp.LP` is that program.
     """
 
     def __init__(
@@ -108,11 +117,12 @@ class PNormLP(Program):
         Q_soc: Optional[NDArray[np.float64]] = None,
         gamma_soc: Optional[float] = None,
     ) -> None:
-        if mu <= 0.0:
+        if mu < 0.0 or (mu == 0.0 and Q_soc is None):
             raise ValueError(
-                "mu must be > 0: the norm Hessian is singular along x (||x|| is "
-                + "homogeneous of degree one), and metric() adds mu*I to make "
-                + "what Eq.14 inverts positive definite"
+                "mu must be > 0, or 0 together with Q_soc/gamma_soc: the norm "
+                + "Hessian is singular along x (||x|| is homogeneous of degree one), "
+                + "and with no norm term only the cone's 2*lambda*Q curves the "
+                + "program (without the cone, use LP)"
             )
         self.n = int(n)
         self.mu = float(mu)
@@ -189,11 +199,15 @@ class PNormLP(Program):
         the plain numpy cost (a Constant) on the rebuild path, so the two differ
         only in that expression. The one place the assembly is written."""
         x = cvxpy.Variable(self.n)
-        penalty = self.omega.cvxpy(x)
-        if self.goal == "maximize":
-            objective = cvxpy.Maximize(cost_expr @ x - penalty)
+        if self.mu == 0.0:  # the LP with the cone: no norm atom, so no extra cone either
+            sense = cvxpy.Maximize if self.goal == "maximize" else cvxpy.Minimize
+            objective = sense(cost_expr @ x)
         else:
-            objective = cvxpy.Minimize(cost_expr @ x + penalty)
+            penalty = self.omega.cvxpy(x)
+            if self.goal == "maximize":
+                objective = cvxpy.Maximize(cost_expr @ x - penalty)
+            else:
+                objective = cvxpy.Minimize(cost_expr @ x + penalty)
 
         lo, hi = self.bounds[:, 0], self.bounds[:, 1]
         rows: Dict[str, Any] = {}
@@ -244,8 +258,8 @@ class PNormLP(Program):
     def _solve(self, c: NDArray[np.float64]) -> NDArray[np.float64]:
         if not _HAS_CVXPY:
             raise ModuleNotFoundError(
-                "PNormLP solves the p=2 cone through cvxpy; install the "
-                "[cvxpy] extra (pip install -e '.[cvxpy]')"
+                "PNormLP solves the p=2 cone through cvxpy: "
+                "pip install cvxpy"
             )
         cost = np.asarray(c, dtype=np.float64).ravel()
         compiled = self._cone_program()

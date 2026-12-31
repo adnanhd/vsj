@@ -25,7 +25,7 @@ args = ap.parse_args()
 rows = json.load(open(os.path.join(HERE, "knapsack_rows.json")))
 rows = [r for r in rows if (not args.table or r["table"] == args.table)
         and (not args.rows or r["row"] in args.rows)]
-env = dict(os.environ, PYTHONPATH=HERE + os.pathsep + os.environ.get("PYTHONPATH", ""),
+env = dict(os.environ, PYTHONPATH=os.pathsep.join((HERE, os.path.dirname(HERE))) + os.pathsep + os.environ.get("PYTHONPATH", ""),
            PREDOPT_NSEED=str(args.seeds), CUDA_VISIBLE_DEVICES="", OMP_NUM_THREADS="1", MKL_NUM_THREADS="1", OPENBLAS_NUM_THREADS="1")
 
 

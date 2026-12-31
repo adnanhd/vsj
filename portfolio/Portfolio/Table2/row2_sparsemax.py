@@ -21,7 +21,7 @@ import numpy as np
 from Trainer.PO_modelsSP import baseline
 from ._common import _SolverArm, blocks, _no_equalities
 from Trainer.EbR_models import EbR
-from effect_by_residual.programs import QP
+from vsj.programs import QP
 
 
 class QPTL(_SolverArm):
@@ -36,7 +36,7 @@ class QPTL(_SolverArm):
                  max_epochs=30, seed=20, scheduler=False, mu=1.0, **kwd):
         super().__init__(net, exact_solver, cov, gamma, lr, l1_weight,
                          max_epochs, seed, scheduler)
-        from effect_by_residual.layers.qptl import QPTL as _QPTL
+        from vsj.layers.qptl import QPTL as _QPTL
 
         n = np.asarray(cov, dtype=np.float64).shape[0]
         A, b = _no_equalities(n)
@@ -79,7 +79,7 @@ class KKT(QPTL):
                  max_epochs=30, seed=20, scheduler=False, mu=1.0, **kwd):
         baseline.__init__(self, net, exact_solver, cov, gamma, lr, l1_weight,
                           max_epochs, seed, scheduler)
-        from effect_by_residual.layers.dcol import DCOL as _DCOL
+        from vsj.layers.dcol import DCOL as _DCOL
 
         n = np.asarray(cov, dtype=np.float64).shape[0]
         A, b = _no_equalities(n)

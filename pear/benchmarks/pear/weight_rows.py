@@ -6,6 +6,7 @@ import hashlib
 
 import numpy as np
 
+import benchmarks.pear.library  # noqa: F401  (the vsj library)
 from vsj.layers.vsj.params.projector import relaxation_D
 
 WEIGHT_MODES = ("adaptive", "shuffled", "zero")

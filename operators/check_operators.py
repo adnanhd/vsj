@@ -13,7 +13,7 @@ os.environ.setdefault("MKL_CBWR", "COMPATIBLE")  # before torch: the same code p
 import numpy as np  # noqa: E402
 import torch  # noqa: E402
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "pear"))  # the vsj library
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # the vsj library
 
 import cvxpy as cp  # noqa: E402
 import entmax  # noqa: E402
@@ -22,9 +22,12 @@ from intopt.intopt import intopt_nonbacthed  # noqa: E402  (PredOpt's IntOpt)
 from intopt.solveLP import solveLP  # noqa: E402
 from qpth.qp import QPFunction  # noqa: E402
 from vsj.layers import VSJLayer  # noqa: E402
+from vsj.layers.vsj.params.projector import set_schur_method  # noqa: E402
 from vsj.programs.base import Program  # noqa: E402
 from vsj.programs.interior import QP, LogBarrierLP, LogEntropyLP  # noqa: E402
 from vsj.programs.lp import LP  # noqa: E402
+
+set_schur_method("inverse")  # as in the runs of the paper
 
 N = 6
 BOX = (0.0, 1.0)

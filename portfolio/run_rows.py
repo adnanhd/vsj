@@ -19,7 +19,7 @@ args = ap.parse_args()
 
 rows = [r for r in json.load(open(os.path.join(HERE, "portfolio_rows.json")))
         if not args.cells or any(fnmatch.fnmatch(r["cell"], p) for p in args.cells)]
-env = dict(os.environ, PYTHONPATH=HERE + os.pathsep + os.environ.get("PYTHONPATH", ""),
+env = dict(os.environ, PYTHONPATH=os.pathsep.join((HERE, os.path.dirname(HERE))) + os.pathsep + os.environ.get("PYTHONPATH", ""),
            PREDOPT_NSEED=str(args.seeds), CUDA_VISIBLE_DEVICES="", OMP_NUM_THREADS="1", MKL_NUM_THREADS="1", OPENBLAS_NUM_THREADS="1")
 
 

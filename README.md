@@ -7,6 +7,14 @@ This repository is the official implementation of
 VSJ builds the backward pass of an optimization layer from three choices: a prior Jacobian, a metric, and the weights of
 the constraints. Established backward rules are particular choices; others can be selected on validation data.
 
+The library is the folder [`vsj/`](vsj); every experiment below imports it from there. To use it alone:
+
+```bash
+pip install git+https://github.com/adnanhd/vsj
+```
+
+To reproduce the paper, clone the repository; the experiments run from the clone and need no installation of `vsj`.
+
 | Folder | Experiment | Paper | Hardware |
 |---|---|---|---|
 | [`operators/`](operators/README.md) | Exact Jacobians of five native backward rules against VSJ | Tables 12, 13, 18(A) and 19 | CPU, 20 seconds |
@@ -154,18 +162,16 @@ own license.
 
 ## Third-party code
 
-- `knapsack/Knapsack/`, `operators/intopt/`, `portfolio/Portfolio/` and its data are of the
+- `knapsack/Knapsack/`, `operators/intopt/`, `vsj/vendor/intopt/`, `portfolio/Portfolio/` and its data are of the
   [PredOpt benchmark](https://github.com/PredOpt/predopt-benchmarks) (MIT, `knapsack/LICENSE`,
-  `operators/intopt/LICENSE`, `portfolio/LICENSE`).
+  `operators/intopt/LICENSE`, `vsj/vendor/intopt/LICENSE`, `portfolio/LICENSE`).
 - `pear/benchmarks/pear/upstream/` is PEAR's released code at commit `bb00e7b` (MIT,
   `pear/benchmarks/pear/upstream/LICENSE`); `pear/benchmarks/pear/provenance.json` names the archive and its sha256.
 - `pear/run_ablation.sh` downloads [dXPP](https://github.com/mmmmmmlinghu/dXPP) at commit `9300295` (MIT).
 - `tsp/gurobi_tsp.py` and the Blackbox rule of `matching/rules.py` follow the solver of
   [blackbox-backprop](https://github.com/martius-lab/blackbox-backprop) (MIT, `tsp/LICENSE.blackbox-backprop`,
   `matching/LICENSE.blackbox-backprop`).
-- `portfolio/effect_by_residual/vendor/neurips_intopt/` is code of
-  [NeurIPSIntopt](https://github.com/JayMan91/NeurIPSIntopt) (MIT, `LICENSE` in that folder); `perturbations.py` and
-  `fenchel_young.py` in `portfolio/Portfolio/DPO/` are under the Apache License 2.0.
+- `perturbations.py` and `fenchel_young.py` in `portfolio/Portfolio/DPO/` are under the Apache License 2.0.
 - `graph_matching/` holds no code of [BB-GM](https://github.com/martius-lab/blackbox-deep-graph-matching) or
   [LPMP](https://github.com/LPMP/LPMP), which carry no license; its README
   downloads and builds LPMP at commit `3bd1f27`.

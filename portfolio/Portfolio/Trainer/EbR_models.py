@@ -23,10 +23,10 @@ from Trainer.PO_modelsSP import DBB, SPO
 from numpy.typing import NDArray
 from Trainer.vsj_priors import (metric_inverse_diagonal, metric_matrix,
                                 with_prior)
-from effect_by_residual.layers import EffectByResidual
-from effect_by_residual.programs import LP, QP
-from effect_by_residual.programs.base import Program
-from effect_by_residual.programs.interior import (
+from vsj.layers import VSJLayer
+from vsj.programs import LP, QP
+from vsj.programs.base import Program
+from vsj.programs.interior import (
     IntOpt, LogBarrierLP, LogEntropyLP, PNormLP)
 
 #: What the layer reads as M: a matrix, or the program's own Hessian, which it
@@ -300,7 +300,7 @@ class EbR(DBB):
             metric_floor=float(kwd.get("metric_floor", 0.0)),
             learned_q=self._needs_q)
         self.program = forward
-        self.layer = EffectByResidual(forward,
+        self.layer = VSJLayer(forward,
                                       metric=metric_val,
                                       mu=omega_mu, omega_ub=omega_inequality,
                                       omega_eq=omega_equality, track=track,
@@ -446,7 +446,7 @@ class EbROptNet(DBB):
         b_ub = np.ones(1, dtype=np.float64)
         self.program = QP(Q=np.eye(n), A_ub=A_ub, b_ub=b_ub, goal="maximize",
                           bounds=(0, None), backend="osqp")
-        self.layer = EffectByResidual(self.program, metric=self.program.metric,
+        self.layer = VSJLayer(self.program, metric=self.program.metric,
                                       mu=omega_mu,
                                       omega_ub=float(omega_inequality),
                                       omega_eq=float(omega_equality))
@@ -584,7 +584,7 @@ def build_vjp_layer(
     thr: float = 0.1,
     damping: float = 1e-2,
     tikhonov: float = 0.0,
-) -> EffectByResidual:
+) -> VSJLayer:
     """The vjp-track layer the two VJP arms share.
 
     No prior is built: a vjp-track configuration is assigned none, and the
@@ -599,13 +599,13 @@ def build_vjp_layer(
     if metric in _INV_DIAG:
         # The solution-read metrics go in through their inverse; "auto" is what
         # arms the hook (see with_inverse_metric).
-        return EffectByResidual(with_inverse_metric(forward, metric, metric_mu),
+        return VSJLayer(with_inverse_metric(forward, metric, metric_mu),
                                 metric="auto", mu=omega_mu,
                                 omega_ub=omega_inequality,
                                 omega_eq=omega_equality, track="vjp",
                                 tikhonov=tikhonov)
     _m, _inv = build_metric(metric, forward, n)
-    return EffectByResidual(forward, metric=_m, metric_inverse_diagonal=_inv,
+    return VSJLayer(forward, metric=_m, metric_inverse_diagonal=_inv,
                             mu=omega_mu, omega_ub=omega_inequality,
                             omega_eq=omega_equality, track="vjp",
                             tikhonov=tikhonov)

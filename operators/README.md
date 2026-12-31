@@ -33,4 +33,4 @@ at mu = 1, 0.1 and 0.01, strict VSJ, D = diag(r / lambda) and the uniform gamma 
 It prints `yes` beside each row equal to the paper and exits 1 otherwise. Residuals below 1e-12 print as `<1e-12`; the
 paper prints the equality residual of Table 19 as 6.632e-16, a float64 rounding residual.
 
-`intopt/` is IntOpt as vendored by the PredOpt benchmark (MIT, `intopt/LICENSE`). The VSJ library is `../pear/vsj`.
+`intopt/` is IntOpt as vendored by the PredOpt benchmark (MIT, `intopt/LICENSE`). The VSJ library is `../vsj`.

@@ -245,7 +245,7 @@ def run_knapsack(a, probe):
     text, cut = driver.read_text(), "_cli, _ = parser.parse_known_args()"
     if text.count(cut) != 1:
         raise RuntimeError("testknapsack.py changed: %r not found once" % cut)
-    sys.path[:0] = [str(kdir), str(kdir.parent)]
+    sys.path[:0] = [str(kdir), str(kdir.parent), str(ROOT)]
     g = {"__name__": "testknapsack", "__file__": str(driver)}
     exec(compile(text[:text.index(cut)], str(driver), "exec"), g)  # the driver's imports, parser and seed_all
     import torch

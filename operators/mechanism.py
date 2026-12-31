@@ -12,11 +12,13 @@ from pathlib import Path
 import numpy as np
 from scipy.optimize import brentq
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "pear"))  # the vsj library
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # the vsj library
 
 from vsj.layers import VSJLayer  # noqa: E402
-from vsj.layers.vsj.params.projector import relaxation_D  # noqa: E402
+from vsj.layers.vsj.params.projector import relaxation_D, set_schur_method  # noqa: E402
 from vsj.programs.lp import LP  # noqa: E402
+
+set_schur_method("inverse")  # as in the runs of the paper
 
 COST = np.array([0.3, 0.3, 0.9, 0.5, 0.7])
 TINY = 1e-12

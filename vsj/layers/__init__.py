@@ -4,13 +4,13 @@ The following layers are NOT auto-imported because they require
 optional extras — import them directly from their module when needed:
 
 - :class:`~vsj.layers.dcol.DCOL`
-  — ``pip install -e .[cvxpy]``
+  — ``pip install 'vsj[native]'``
 - :class:`~vsj.layers.qptl.QPTL`
-  — ``pip install -e .[qpth]``
+  — ``pip install 'vsj[native]'``
 - :class:`~vsj.layers.optimal_transport.EntropicOTLayer`,
   :class:`~vsj.layers.optimal_transport.QuadraticOTLayer`,
   :class:`~vsj.layers.optimal_transport.GroupLassoOTLayer`
-  — ``pip install -e .[ot]``
+  — ``pip install POT``
 """
 
 # Observer protocol re-exports — observers live in
@@ -113,7 +113,7 @@ __all__ = [
     "und_functor",
     # Note: DCOL / QPTL / EntropicOTLayer / QuadraticOTLayer /
     # GroupLassoOTLayer are NOT auto-imported here — they require the
-    # [cvxpy] / [qpth] / [ot] extras and live at:
+    # ``native`` extra or POT and live at:
     #   vsj.layers.dcol               (cvxpy + cvxpylayers)
     #   vsj.layers.qptl               (qpth)
     #   vsj.layers.optimal_transport  (POT)

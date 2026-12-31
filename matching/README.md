@@ -120,6 +120,6 @@ the constraint weights are chosen apart from each other:
   [blackbox-backprop](https://github.com/martius-lab/blackbox-backprop) (MIT, `LICENSE.blackbox-backprop`), and SPO+;
   the VSJ layers and projection on the matching polytope.
 - `../vsj_rules.py`: the VSJ layers and the VSJ projection that `tsp/` and `matching/` share, from the library in
-  `../knapsack/vsj`.
+  `../vsj`.
 - `train.py`: data, network, training and evaluation. `make_data.py`: the boards. `matching_rows.json`: the
   configuration of each row.

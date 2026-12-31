@@ -6,7 +6,7 @@ The Portfolio cells of the paper's tables, on the synthetic portfolio benchmark 
 - `Portfolio/`: PredOpt's portfolio driver `test_sp.py` and trainers, with the VSJ models in `Trainer/EbR_models.py`
   (EbR is the library's earlier name for VSJ).
 - `Portfolio/SyntheticPortfolioData/`: PredOpt's data for 1,000 training instances, noise 2, degree 16.
-- `effect_by_residual/`: the VSJ library at the version that produced the tables.
+- `../vsj/`: the VSJ library.
 - `portfolio_rows.json`: one entry per cell, its run folder name and its configuration.
 
 **Setup.** Python 3.10, CPU, and a Gurobi license (free for academic use):

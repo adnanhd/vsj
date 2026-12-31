@@ -36,7 +36,7 @@ class EntropyReg(_SolverArm):
                  max_iters=50000, **kwd):
         super().__init__(net, exact_solver, cov, gamma, lr, l1_weight,
                          max_epochs, seed, scheduler)
-        from effect_by_residual.layers.dcol import DCOL as _DCOL
+        from vsj.layers.dcol import DCOL as _DCOL
 
         n = np.asarray(cov, dtype=np.float64).shape[0]
         A, b = _no_equalities(n)

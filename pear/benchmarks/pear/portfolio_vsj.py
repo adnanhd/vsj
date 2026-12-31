@@ -51,6 +51,7 @@ import torch
 from torch import nn
 from torch.autograd.function import once_differentiable
 
+import benchmarks.pear.library  # noqa: F401  (the vsj library)
 from vsj.layers.vsj.params.projector import certificate_D, effect_covector
 
 __all__ = ["PortfolioVSJLoss", "matched_update", "matched_rows", "build_rows",

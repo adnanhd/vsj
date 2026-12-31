@@ -17,7 +17,7 @@ F M^-1 F' = G Mx^-1 G' + x_s/z_s, the second term 100% of the Schur complement
 where the budget is slack and 0.0% where it binds.
 
 OMEGA_MU IS WHAT BROKE THIS ROW. predopt's EbR wrapper defaults omega_mu to 0.1
-and passes it straight into EffectByResidual, overriding the intopt
+and passes it straight into VSJLayer, overriding the intopt
 configuration's own mu = 0.0. On a binding budget the carried slack is ~7e-06,
 four orders smaller, so d stopped depending on the program. Measured on 8 live
 instances, vendor |g|inf = 1.8954e-05:
@@ -68,7 +68,7 @@ class IntOpt(_SolverArm):
                  damping=1e-2, **kwd):
         super().__init__(net, exact_solver, cov, gamma, lr, l1_weight,
                          max_epochs, seed, scheduler)
-        from effect_by_residual.layers.intopt import IntOpt as _IntOpt
+        from vsj.layers.intopt import IntOpt as _IntOpt
 
         n = np.asarray(cov, dtype=np.float64).shape[0]
         A, b = _no_equalities(n)

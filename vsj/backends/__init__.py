@@ -4,7 +4,7 @@ The ``BACKENDS`` set lists the backend names that resolve to a real
 implementation in the current Python environment. ``"highs"`` and
 ``"scipy"`` are always available (both are required dependencies);
 ``"gurobi"`` and ``"scip"`` register only when the corresponding
-optional extra has been installed (``pip install -e .[gurobi]`` or
+optional extra has been installed (``pip install gurobipy`` or
 ``[scip]``).
 
 Optional-backend availability is checked with ``importlib.util.find_spec``
@@ -43,8 +43,8 @@ BACKENDS: Set[str] = {"highs", "scipy"}
 
 
 _INSTALL_HINTS = {
-    "gurobi": "pip install -e .[gurobi]  (requires a Gurobi license)",
-    "scip": "pip install -e .[scip]",
+    "gurobi": "pip install gurobipy  (requires a Gurobi license)",
+    "scip": "pip install pyscipopt",
 }
 
 

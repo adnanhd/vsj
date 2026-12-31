@@ -10,7 +10,7 @@ import torch
 
 from ._common import _SolverArm, blocks
 from Trainer.EbR_models import EbR
-from effect_by_residual.programs import LP
+from vsj.programs import LP
 
 
 class STE(_SolverArm):
@@ -34,7 +34,7 @@ class STE(_SolverArm):
                  max_epochs=30, seed=20, scheduler=False, **kwd):
         super().__init__(net, exact_solver, cov, gamma, lr, l1_weight,
                          max_epochs, seed, scheduler)
-        from effect_by_residual.programs import LP
+        from vsj.programs import LP
 
         n = np.asarray(cov, dtype=np.float64).shape[0]
         G, h = blocks(n)

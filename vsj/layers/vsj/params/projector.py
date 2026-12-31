@@ -510,6 +510,37 @@ def _schur_inv(S: torch.Tensor, rank: Optional[torch.Tensor] = None) -> torch.Te
     return inverse / gram
 
 
+_SCHUR_METHODS = ("solve", "inverse")
+_schur_method = "solve"
+
+
+def set_schur_method(method: str) -> str:
+    """Choose how Eq.14's Schur system is solved, and return the method used before.
+
+    ``"solve"`` is :func:`schur_solve`. ``"inverse"`` multiplies by the inverse of the unit-diagonal ``S``, or by its
+    pseudo-inverse past the half-mantissa cut. The two agree up to float64 rounding on well-conditioned systems.
+    """
+    global _schur_method
+    if method not in _SCHUR_METHODS:
+        raise ValueError(f"method must be one of {_SCHUR_METHODS}, got {method!r}")
+    before, _schur_method = _schur_method, method
+    return before
+
+
+def _plain_schur_inv(S: torch.Tensor) -> torch.Tensor:
+    """The inverse of ``S`` on a unit diagonal, chosen per matrix by its condition number."""
+    unit, gram = _unit_diagonal(S)
+    eigenvalues = torch.linalg.eigvalsh(unit).abs()
+    half_the_mantissa = torch.finfo(S.dtype).eps ** 0.5
+    ill = eigenvalues.amax(-1) * half_the_mantissa > eigenvalues.amin(-1)
+    inverse = torch.where(
+        ill.reshape(ill.shape + (1, 1)),
+        torch.linalg.pinv(unit, hermitian=True),
+        torch.linalg.inv_ex(unit, check_errors=False)[0],
+    )
+    return inverse / gram
+
+
 def _qr_rank(F: torch.Tensor, shape_max: Optional[int] = None) -> torch.Tensor:
     """Numerical row rank of ``F`` from an unpivoted QR, batched, on ``F``'s
     own device. The ``R`` diagonal against ``matrix_rank``'s own tolerance
@@ -589,6 +620,8 @@ def schur_solve(
     goes to :func:`_schur_inv` with the matrix, so a singular ``S`` is
     inverted on exactly the directions its rows span and on no roundoff.
     """
+    if _schur_method == "inverse":
+        return _plain_schur_inv(S) @ V
     # The solve runs on the unit-diagonal ``S`` (the same preconditioning the
     # inverse uses), and only where that matrix is numerically nonsingular by
     # the standard rank tolerance (``matrix_rank``'s default, ``sigma_max * n *
@@ -1023,7 +1056,10 @@ def dense_projected_covector(
         return (w.unsqueeze(-2) @ prior).squeeze(-2)
     S = F @ minv @ F.mT + torch.diag_embed(d)
     identity = torch.eye(minv.shape[-1], dtype=torch.float64, device=minv.device)
-    Pi = identity - minv @ F.mT @ schur_solve(S, F, F, d)
+    if _schur_method == "inverse":  # the products in the order of the inverse form
+        Pi = identity - minv @ F.mT @ _plain_schur_inv(S) @ F
+    else:
+        Pi = identity - minv @ F.mT @ schur_solve(S, F, F, d)
     return (w.unsqueeze(-2) @ (Pi @ prior)).squeeze(-2)
 
 
@@ -1073,5 +1109,6 @@ __all__ = [
     "relaxation_D",
     "schur_multipliers",
     "schur_solve",
+    "set_schur_method",
     "spanning_D",
 ]
